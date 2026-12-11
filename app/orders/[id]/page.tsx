@@ -7,6 +7,8 @@ import { gatewayReady } from "@/lib/commerce";
 import { money, statusName } from "@/lib/types";
 import { orderAction } from "../actions";
 import { Countdown } from "@/components/countdown";
+import { DiscordLink } from "@/components/discord-link";
+import { settings } from "@/lib/catalog";
 
 export const metadata={title:"Order details",robots:{index:false,follow:false}};
 export default async function OrderPage({params,searchParams}:{params:Promise<{id:string}>;searchParams:Promise<{error?:string}>}) {
@@ -14,9 +16,10 @@ export default async function OrderPage({params,searchParams}:{params:Promise<{i
   if (!uuidPattern.test(id)) notFound();
   const {error}=await searchParams;
   const {client}=await requireAccount("/orders/"+id);
-  const [{data:order}, {data:config}]=await Promise.all([
+  const [{data:order}, {data:config}, site]=await Promise.all([
     client.from("orders").select("*,order_items(*),order_events(*),payments(*),service_deliveries(*),bookings(*,booking_slots(start_at,end_at))").eq("id",id).maybeSingle(),
-    service().from("payment_settings").select("enabled,manual_utr").eq("id",1).single()
+    service().from("payment_settings").select("enabled,manual_utr").eq("id",1).single(),
+    settings()
   ]);
   if (!order) notFound();
   const payment=Array.isArray(order.payments)?order.payments[0]:order.payments;
@@ -41,7 +44,7 @@ export default async function OrderPage({params,searchParams}:{params:Promise<{i
         <Link className="button subtle" href={"/orders/"+id}>Check payment status</Link></>}
       {canPay && !payment?.qr_url && config?.enabled && gatewayReady && <form action={orderAction}><input type="hidden" name="id" value={id}/><input type="hidden" name="action" value="qr"/><button className="button primary">Generate payment QR</button></form>}
       {canPay && !payment && <form action={orderAction}><input type="hidden" name="id" value={id}/><input type="hidden" name="action" value="cancel"/><button className="button subtle">Cancel reservation</button></form>}
-      {canPay && (!config?.enabled || !gatewayReady) && <p className="muted">Merchant payments are unavailable.</p>}
+      {canPay && (!config?.enabled || !gatewayReady) && <><p className="muted">Merchant payments are unavailable.</p><DiscordLink invite={site.discord_url}>Ask about your order on Discord</DiscordLink></>}
       <ol>{(order.order_events as {id:number;status:string;created_at:string}[]).toSorted((a,b)=>a.id-b.id).map(event=><li key={event.id}>{statusName(event.status)} · <time dateTime={event.created_at}>{new Date(event.created_at).toLocaleString("en-IN",{timeZone:"Asia/Kolkata"})} IST</time></li>)}</ol>
     </section></div>
   </div>;

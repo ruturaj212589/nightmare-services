@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import { DiscordLink } from "@/components/discord-link";
 import Image from "next/image";
 import { Gamepad2, Menu, X, Minus, Plus, ShoppingBag, UserRound, Trash2 } from "lucide-react";
 import { createContext, useContext, useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
@@ -99,7 +100,7 @@ export function Shell({site,signedIn,manage,children}:{site:Settings;signedIn:bo
     <main id="main-content">{children}</main>
     <footer>
       <div className="wrap footer-grid"><div><Brand site={site}/><p className="muted">{site.tagline}</p></div>
-      <nav aria-label="Footer"><Link href="/art/credits.txt">Artwork credits</Link>{site.footer_links.map(link=>{const href=safeLink(link.href);return href && <Link key={link.label} href={href}>{link.label}</Link>;})}</nav>
+      <nav aria-label="Footer"><DiscordLink invite={site.discord_url} className="footer-discord">Nightmare Hub Discord</DiscordLink><Link href="/art/credits.txt">Artwork credits</Link>{site.footer_links.map(link=>{const href=safeLink(link.href);return href && <Link key={link.label} href={href}>{link.label}</Link>;})}</nav>
       <div className="muted">© {new Date().getFullYear()} {site.name}</div></div>
     </footer>
     <AnimatePresence>{drawer && <motion.div className="drawer-overlay" initial={{opacity:0}} animate={{opacity:1}} exit={{opacity:0}} transition={{duration:reduce?0:.2}} onClick={()=>setDrawer(false)}>
@@ -107,6 +108,7 @@ export function Shell({site,signedIn,manage,children}:{site:Settings;signedIn:bo
         <div className="section-heading"><h2>Your bag</h2><button autoFocus className="icon-btn" aria-label="Close shopping bag" onClick={()=>setDrawer(false)}><X size={20}/></button></div>
         <div onClick={event=>{if((event.target as HTMLElement).closest("a"))setDrawer(false);}}><BagLines/></div>
         {!!items.length && <div className="drawer-bottom"><div>Total <strong>{money(items.reduce((sum,line)=>sum+line.price*line.quantity,0))}</strong></div><Link className="button primary" href="/bag" onClick={()=>setDrawer(false)}>View bag</Link></div>}
+        <div className="detail-panel"><DiscordLink invite={site.discord_url}/></div>
       </motion.aside>
     </motion.div>}</AnimatePresence>
   </BagContext.Provider>;

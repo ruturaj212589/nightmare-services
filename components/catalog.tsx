@@ -6,7 +6,7 @@ import { useRef, useState } from "react";
 import { availablePlans, categories, cover, money, safeLink, type Banner, type Category, type Product, type Settings } from "@/lib/types";
 import { Community, MobileFilters, useBag } from "./shell";
 import { Picture } from "./picture";
-import { SpecialOffers } from "./special-offers";
+import { HomeSpotlight } from "./home-spotlight";
 
 export function Buy({product,planId,buyNow=false}:{product:Product;planId?:string;buyNow?:boolean}) {
   const bag=useBag();
@@ -108,6 +108,7 @@ export function Catalog({products,banners,categoryList,site,q,category:initialCa
         </div>
       </div>
     </section>
+    {home && <HomeSpotlight games={products.slice(0,7).map(({slug,title})=>({slug,title}))} discord={site.discord_url}/>}
     <section className="wrap catalog" id="catalog" ref={store}>
       <div className="section-heading"><h2>{categoryOptions.find(item=>item.slug===category)?.name || "Games, software & subscriptions"}</h2><span className="chip" aria-live="polite">{filtered.length} {filtered.length===1?"item":"items"}</span></div>
       <MobileFilters><div className="filters">
@@ -120,7 +121,6 @@ export function Catalog({products,banners,categoryList,site,q,category:initialCa
       {filtered.length ? <div className="cards">{filtered.slice((currentPage-1)*pageSize,currentPage*pageSize).map((product,index)=><ProductCard product={product} key={product.id} signedIn={signedIn} priority={index<4}/>)}</div> : <div className="empty"><PackageOpen size={34}/><h3>No matching products</h3><p className="muted">Try changing the search or filters.</p></div>}
       {pageCount>1 && <nav className="pagination" aria-label="Catalog pagination"><button className="button subtle" disabled={currentPage===1} onClick={()=>{setPage(currentPage-1);showResults();}}>Previous</button><span>Page {currentPage} of {pageCount}</span><button className="button subtle" disabled={currentPage===pageCount} onClick={()=>{setPage(currentPage+1);showResults();}}>Next</button></nav>}
     </section>
-    {home && <SpecialOffers offers={banners} discord={site.discord_url}/>}
     {home && <div className="wrap lower">
       {banners.map(banner=>{
         const product=products.find(item=>item.id===banner.product_id);

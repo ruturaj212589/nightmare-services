@@ -1,6 +1,8 @@
 import { test,expect } from "@playwright/test";
 import { mkdir } from "node:fs/promises";
 
+const discordInvite="https://discord.gg/Ax6YKSK6XH";
+
 test("catalog, artwork, search, filters, and navigation",async ({page},info)=>{
   const errors:string[]=[];
   page.on("pageerror",error=>errors.push(error.message));
@@ -10,10 +12,14 @@ test("catalog, artwork, search, filters, and navigation",async ({page},info)=>{
   await expect(page.locator(".product-card img")).toHaveCount(0);
   await expect(page.getByRole("heading",{name:"Forza Horizon 6"})).toBeVisible();
   await expect(page.getByText("SuperTuxKart")).toHaveCount(0);
-  await page.getByRole("button",{name:"Special offers",exact:true}).click();
-  await expect(page.getByRole("link",{name:"Browse Steam"})).toHaveAttribute("href",/steampowered/);
-  await expect(page.getByRole("complementary",{name:"Store offers"}).getByRole("link",{name:"Join Discord"})).toHaveAttribute("href","https://discord.gg/Ax6YKSK6XH");
-  await page.getByRole("button",{name:"Close offers"}).click();
+  await expect(page.getByRole("button",{name:"Special offers",exact:true})).toHaveCount(0);
+  const spotlight=page.getByRole("region",{name:"Find your next game"});
+  await expect(spotlight.getByRole("link",{name:"Browse Steam"})).toHaveAttribute("href",/steampowered/);
+  await expect(spotlight.getByRole("link",{name:"View official GTA VI details"})).toHaveAttribute("href","https://www.rockstargames.com/VI");
+  await expect(spotlight.getByRole("link",{name:"Join Nightmare Hub on Discord"})).toHaveAttribute("href","https://discord.gg/Ax6YKSK6XH");
+  const wheel=spotlight.getByRole("region",{name:"Spin for a game pick"});
+  await wheel.getByRole("button",{name:"Spin the wheel"}).click();
+  await expect(wheel.getByRole("link")).toHaveAttribute("href",/^\/products\//);
   await mkdir("qa",{recursive:true});
   await page.screenshot({path:"qa/nightmare-"+info.project.name+".jpg",fullPage:true,caret:"initial"});
   const input=page.getByRole("searchbox",{name:"Search catalog"});
@@ -37,8 +43,11 @@ test("catalog examples cannot be purchased",async ({page})=>{
   await expect(page.getByText("This title is unavailable for purchase.",{exact:false})).toBeVisible();
   await expect(page.getByRole("button",{name:"Add to bag"})).toHaveCount(0);
   await expect(page.getByRole("button",{name:"Buy now"})).toHaveCount(0);
+  await expect(page.getByRole("link",{name:"Ask Nightmare Hub on Discord"})).toHaveAttribute("href",discordInvite);
+  await expect(page.getByRole("navigation",{name:"Footer"}).getByRole("link",{name:"Nightmare Hub Discord"})).toHaveAttribute("href",discordInvite);
   await page.getByRole("button",{name:"Bag (0)"}).click();
   await expect(page.getByRole("dialog",{name:"Shopping bag"})).toContainText("Your bag is empty");
+  await expect(page.getByRole("dialog").getByRole("link",{name:"Ask Nightmare Hub on Discord"})).toHaveAttribute("href",discordInvite);
   await page.getByRole("button",{name:"Close shopping bag"}).click();
   await expect(page.getByRole("dialog")).toHaveCount(0);
 });
@@ -54,6 +63,7 @@ test("protected pages redirect anonymous visitors",async ({page})=>{
   await expect(page.getByLabel("Password",{exact:true})).toHaveAttribute("type","text");
   await page.goto("/cloud-gaming");
   await expect(page.getByRole("heading",{name:"No sessions available"})).toBeVisible();
+  await expect(page.getByRole("link",{name:"Ask about cloud gaming on Discord"})).toHaveAttribute("href",discordInvite);
   await page.goto("/terms");
   await expect(page.getByText("Draft policy for review before launch.")).toBeVisible();
 });
@@ -69,6 +79,7 @@ test("bag quantities and persistence with a local fixture",async ({page})=>{
     }]));
   });
   await page.goto("/bag");
+  await expect(page.getByRole("link",{name:"Ask Nightmare Hub on Discord"})).toHaveAttribute("href",discordInvite);
   await expect(page.getByRole("button",{name:"Bag (1)"})).toBeVisible();
   await page.getByRole("button",{name:"Increase Test bag item"}).click();
   await expect(page.getByRole("button",{name:"Bag (2)"})).toBeVisible();
@@ -76,6 +87,7 @@ test("bag quantities and persistence with a local fixture",async ({page})=>{
   await expect(page.getByRole("button",{name:"Bag (2)"})).toBeVisible();
   await page.getByRole("link",{name:"Checkout",exact:true}).click();
   await expect(page.getByRole("link",{name:"Sign in to continue"})).toBeVisible();
+  await expect(page.getByRole("link",{name:"Ask Nightmare Hub on Discord"})).toHaveAttribute("href",discordInvite);
   await page.getByRole("button",{name:"Remove Test bag item"}).click();
   await expect(page.getByRole("heading",{name:"Your bag is empty"})).toBeVisible();
 });

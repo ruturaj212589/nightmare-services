@@ -1,10 +1,11 @@
 "use client";
 import Link from "next/link";
+import { DiscordLink } from "@/components/discord-link";
 import {useRouter} from "next/navigation";
 import { useRef, useState } from "react";
 import { useBag, BagLines } from "./shell";
 import { money } from "@/lib/types";
-export function BagView({checkout,signedIn,enabled}:{checkout:boolean;signedIn:boolean;enabled:boolean}) {
+export function BagView({checkout,signedIn,enabled,invite}:{checkout:boolean;signedIn:boolean;enabled:boolean;invite:string}) {
   const {items,set}=useBag();
   const router=useRouter();
   const [coupon,setCoupon]=useState("");
@@ -43,5 +44,6 @@ export function BagView({checkout,signedIn,enabled}:{checkout:boolean;signedIn:b
       {checkout ? signedIn?<button className="button primary" disabled={pending || !enabled} onClick={()=>void action(true)}>Create payment order</button>:<Link className="button primary" href="/login?next=/checkout">Sign in to continue</Link> : <Link className="button primary" href="/checkout">Checkout</Link>}
       {checkout && !enabled && <p className="muted">Merchant checkout is currently unavailable.</p>}
     </div></div>}
+    <div className="detail-panel"><DiscordLink invite={invite}/></div>
   </section>;
 }
