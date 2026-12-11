@@ -1,0 +1,10 @@
+-- Development browse-only examples. No inventory or price is created.
+begin;
+insert into products(slug,title,category,platform,description,example,published,featured,position,steam_app_id) values('grand-theft-auto-vi','Grand Theft Auto VI','pc-games','PlayStation 5 / Xbox Series X|S','This title is included as a catalog example.',true,true,true,0,null) on conflict(slug) do nothing;
+insert into products(slug,title,category,platform,description,example,published,featured,position,steam_app_id) values('forza-horizon-6','Forza Horizon 6','pc-games','PC','This title is included as a catalog example.',true,true,true,1,2483190) on conflict(slug) do nothing;
+insert into products(slug,title,category,platform,description,example,published,featured,position,steam_app_id) values('resident-evil-requiem','Resident Evil Requiem','pc-games','PC','This title is included as a catalog example.',true,true,true,2,3764200) on conflict(slug) do nothing;
+insert into products(slug,title,category,platform,description,example,published,featured,position,steam_app_id) values('ea-sports-fc-27','EA SPORTS FC 27','pc-games','PC','This title is included as a catalog example.',true,true,true,3,4080220) on conflict(slug) do nothing;
+insert into products(slug,title,category,platform,description,example,published,featured,position,steam_app_id) values('007-first-light','007 First Light','pc-games','PC','This title is included as a catalog example.',true,true,false,4,3768760) on conflict(slug) do nothing;
+insert into products(slug,title,category,platform,description,example,published,featured,position,steam_app_id) values('pragmata','PRAGMATA','pc-games','PC','This title is included as a catalog example.',true,true,false,5,3357650) on conflict(slug) do nothing;
+insert into products(slug,title,category,platform,description,example,published,featured,position,steam_app_id) values('nioh-3','Nioh 3','pc-games','PC','This title is included as a catalog example.',true,true,false,6,3681010) on conflict(slug) do nothing;
+commit;

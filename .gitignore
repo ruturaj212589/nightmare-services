@@ -1,0 +1,12 @@
+node_modules/
+.next/
+.env*
+!.env.example
+test-results/
+playwright-report/
+playwright/.auth/
+*.tsbuildinfo
+supabase/.temp/
+npm-debug.log*
+.next-verify/
+.next-browser/

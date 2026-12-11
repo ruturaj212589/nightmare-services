@@ -1,0 +1,142 @@
+import test,{before,after} from "node:test";
+import assert from "node:assert/strict";
+import { readFile,readdir } from "node:fs/promises";
+import { PGlite } from "@electric-sql/pglite";
+import { btree_gist } from "@electric-sql/pglite/contrib/btree_gist";
+import { pgcrypto } from "@electric-sql/pglite/contrib/pgcrypto";
+const db=new PGlite({extensions:{btree_gist,pgcrypto}});
+const owner="00000000-0000-4000-8000-000000000001";
+const customer="00000000-0000-4000-8000-000000000002";
+const other="00000000-0000-4000-8000-000000000003";
+const game="00000000-0000-4000-8000-000000000011";
+const plan="00000000-0000-4000-8000-000000000012";
+const cloud="00000000-0000-4000-8000-000000000013";
+const slot="00000000-0000-4000-8000-000000000014";
+const request="00000000-0000-4000-8000-000000000021";
+const request2="00000000-0000-4000-8000-000000000022";
+const shopping=JSON.stringify([{plan_id:plan,quantity:2}]);
+let order;
+const single=async(sql,params=[])=>Object.values((await db.query(sql,params)).rows[0])[0];
+const actor=async(id,role="authenticated")=>{
+  await db.exec("reset role");
+  await db.query("select set_config('request.jwt.claim.sub',$1,false)",[id]);
+  await db.exec("set role "+role);
+};
+before(async()=>{
+  await db.exec(`
+    create role anon; create role authenticated; create role service_role bypassrls;
+    create schema auth; create schema storage; create schema extensions;
+    create table auth.users(id uuid primary key);
+    create function auth.uid() returns uuid language sql stable as $$select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid$$;
+    create table storage.buckets(id text primary key,name text,public boolean,file_size_limit bigint,allowed_mime_types text[]);
+    create publication supabase_realtime;
+    grant usage on schema auth,public,extensions to anon,authenticated,service_role;
+  `);
+  await db.query("insert into auth.users values ($1)",[other]);
+  const migration=new URL("../supabase/migrations/",import.meta.url);
+  for (const file of (await readdir(migration)).filter(name=>name.endsWith(".sql")).sort()) {
+    try {await db.exec(await readFile(new URL(file,migration),"utf8"));}
+    catch(error){throw new Error(file+" failed: "+error.message,{cause:error});}
+  }
+  await db.query("insert into auth.users values ($1),($2)",[owner,customer]);
+  assert.equal(await single("select role from profiles where id=$1",[other]),"customer");
+  await db.query("update profiles set role='super_admin' where id=$1",[owner]);
+  await db.exec("update payment_settings set enabled=true,manual_utr=true where id=1");
+  await db.query("insert into products(id,slug,title,category,published,authorized,authorization_record,cloud) values($1,'db-test-game','Integration test game','pc-games',true,true,'database fixture',false),($2,'db-test-cloud','Integration test cloud','cloud-gaming',true,true,'database fixture',true)",[game,cloud]);
+  await db.query("insert into product_plans(id,product_id,name,price,stock) values($1,$2,'Test plan',9900,2)",[plan,game]);
+  await db.exec("insert into coupons(code,kind,amount,minimum,max_uses) values('LOCAL10','percent',10,10000,1)");
+  await db.query("insert into booking_slots(id,product_id,host,start_at,end_at,price,enabled) values($1,$2,'seat-1',now()+interval '1 day',now()+interval '1 day 30 minutes',19900,true)",[slot,cloud]);
+});
+after(()=>db.close());
+
+test("anonymous Data API grants expose the catalog without private records",async()=>{
+  await actor("", "anon");
+  assert.equal(await single("select count(*)::int from products where example"),7);
+  assert.equal(await single("select count(*)::int from list_slots()"),1);
+  await assert.rejects(db.query("select * from orders"),/permission denied/);
+});
+
+test("customer access rules, server quote, coupon, stock and idempotency",async()=>{
+  await actor(customer);
+  await assert.rejects(db.query("update profiles set role='admin' where id=$1",[customer]),/permission denied/);
+  await assert.rejects(db.query("select admin_metrics()"),/Administrator access required/);
+  const quote=await single("select quote_order($1,'LOCAL10')",[shopping]);
+  assert.equal(quote.total,17820);
+  assert.equal(quote.discount,1980);
+  order=await single("select create_order($1,'LOCAL10',$2)",[shopping,request]);
+  assert.equal(await single("select create_order($1,'LOCAL10',$2)",[shopping,request]),order);
+  await assert.rejects(db.query("select create_order($1,null,$2)",[shopping,request2]),/unavailable/);
+  await actor(other);
+  assert.equal(await single("select count(*)::int from orders where id=$1",[order]),0);
+  await assert.rejects(db.query("select update_order($1,'cancelled')",[order]),/cannot update/);
+});
+
+test("transaction reference requires verified payment and webhook replay is idempotent",async()=>{
+  await actor(customer);
+  await single("select claim_payment($1,'test')",[order]);
+  await db.exec("reset role");
+  await db.query("update payments set qr_id='qr_fixture' where order_id=$1",[order]);
+  await actor(customer);
+  await single("select payment_form($1,'000008876543')",[order]);
+  assert.equal(await single("select status from orders where id=$1",[order]),"payment_verification");
+  await assert.rejects(db.query("select confirm_payment($1,'qr_fixture','pay_fixture',17820,'INR','test')",[order]),/permission denied/);
+  await actor(owner);
+  await assert.rejects(db.query("select update_order($1,'payment_confirmed',null,'pay_fixture')",[order]),/Merchant verification is required/);
+  await actor("", "service_role");
+  await assert.rejects(db.query("select confirm_payment($1,'qr_fixture','pay_fixture',1,'INR','test')",[order]),/amount or order mismatch/);
+  await single("select confirm_payment($1,'qr_fixture','pay_fixture',17820,'INR','test')",[order]);
+  await single("select confirm_payment($1,'qr_fixture','pay_fixture',17820,'INR','test')",[order]);
+  await actor(customer);
+  assert.equal(await single("select count(*)::int from order_events where order_id=$1 and status='payment_confirmed'",[order]),1);
+});
+test("host calendar rejects overlapping slots and duplicate reservations",async()=>{
+  await actor(owner);
+  await assert.rejects(db.query("insert into booking_slots(product_id,host,start_at,end_at,price,enabled) select $1,host,start_at,end_at,price,true from booking_slots where id=$2",[cloud,slot]),/exclusion constraint/);
+  await single("select edit_cloud_slot($1,$2,'seat-1',now()+interval '1 day',now()+interval '1 day 30 minutes',19900,true)",[slot,cloud]);
+  await actor(customer);
+  const bookingOrder=await single("select reserve_slot($1,$2)",[slot,request2]);
+  assert.ok(bookingOrder);
+  await actor(owner);
+  await assert.rejects(db.query("select edit_cloud_slot($1,$2,'seat-1',now()+interval '1 day',now()+interval '1 day 30 minutes',19900,true)",[slot,cloud]),/booked slot/);
+  await actor(other);
+  assert.equal(await single("select count(*)::int from list_slots()",[]),0);
+  await assert.rejects(db.query("select reserve_slot($1,$2)",[slot,request]),/already reserved/);
+  await actor(customer);
+  await single("select update_order($1,'cancelled')",[bookingOrder]);
+  assert.equal(await single("select count(*)::int from list_slots()",[]),1);
+});
+test("tickets isolate customer records and allow authorized staff access",async()=>{
+  await actor(customer);
+  const ticket=await single("select new_ticket('Order help','Order',$1,'Please check delivery')",[order]);
+  await actor(other);
+  assert.equal(await single("select count(*)::int from support_messages where ticket_id=$1",[ticket]),0);
+  await actor(owner);
+  await single("select manage_ticket($1,'pending','high')",[ticket]);
+  assert.equal(await single("select status from support_tickets where id=$1",[ticket]),"pending");
+  const outbound=await single("select contact_order_customer($1,'Order update','We received your message')",[order]);
+  const metrics=await single("select admin_metrics()");
+  assert.equal(metrics.total_revenue,17820);
+  assert.equal(metrics.chart.length,7);
+  await actor(customer);
+  assert.equal(await single("select count(*)::int from support_messages where ticket_id=$1",[outbound]),1);
+});
+
+test("profile fields are owner-only and administrators can suspend customers",async()=>{
+  await actor(customer);
+  await db.query("update profiles set username='customer_name' where id=$1",[customer]);
+  await assert.rejects(db.query("update profiles set avatar_path='another-account/picture.webp' where id=$1",[customer]),/check constraint/);
+  await actor(other);
+  assert.equal(await single("select count(*)::int from profiles where username='customer_name'"),0);
+  await assert.rejects(db.query("select set_customer_suspension($1,true)",[customer]),/Administrator access required/);
+  await db.exec("reset role");
+  await db.query("update profiles set role='admin' where id=$1",[other]);
+  await actor(other);
+  await single("select set_customer_suspension($1,true)",[customer]);
+  await assert.rejects(db.query("select set_customer_suspension($1,true)",[owner]),/Only customer accounts/);
+  await actor(customer);
+  assert.equal(await single("select can_shop()"),false);
+  await actor(other);
+  await single("select set_customer_suspension($1,false)",[customer]);
+  await actor(customer);
+  assert.equal(await single("select can_shop()"),true);
+});

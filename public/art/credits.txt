@@ -1,0 +1,38 @@
+Nightmare Services game image credits
+
+The following original game images were resized without cropping and encoded in WebP. This change preserves their original license.
+
+0ad alpha 13 — Wildfire Games
+License: https://creativecommons.org/licenses/by-sa/3.0/
+Source and rights record: https://commons.wikimedia.org/wiki/File:0ad_alpha_13.jpg
+Original file: https://upload.wikimedia.org/wikipedia/commons/4/4e/0ad_alpha_13.jpg
+Local derivative: /art/0ad-cover.webp
+SHA-256 (derivative): 96EFE611B4C01DE3BA1C2FF7761E1A736B1FBD7C7E6FF6321D8CF948B626A65F
+
+0 A.D. game screenshot Video Preview — Wildfire Games
+License: https://creativecommons.org/licenses/by-sa/3.0/
+Source and rights record: https://commons.wikimedia.org/wiki/File:0_A.D._game_screenshot_Video_Preview.jpg
+Original file: https://upload.wikimedia.org/wikipedia/commons/9/97/0_A.D._game_screenshot_Video_Preview.jpg
+Local derivative: /art/0ad-banner.webp
+SHA-256 (derivative): 467BEE293C2997FACD7A785DF45E03A7460421AED507B2AA50107CDFF16D681A
+
+Supertuxkart-0.9-screenshot-2 — SuperTuxKart development team
+License: https://creativecommons.org/licenses/by/3.0/
+Source and rights record: https://commons.wikimedia.org/wiki/File:Supertuxkart-0.9-screenshot-2.jpg
+Original file: https://upload.wikimedia.org/wikipedia/commons/4/4e/Supertuxkart-0.9-screenshot-2.jpg
+Local derivative: /art/supertuxkart-cover.webp
+SHA-256 (derivative): 972DFF5D8692EC0E1B2BEDC78261792228F9E8623BFBEC9D2D23F09BC70026A0
+
+Supertuxkart-0.9-screenshot-1 — SuperTuxKart development team
+License: https://creativecommons.org/licenses/by/3.0/
+Source and rights record: https://commons.wikimedia.org/wiki/File:Supertuxkart-0.9-screenshot-1.jpg
+Original file: https://upload.wikimedia.org/wikipedia/commons/a/a9/Supertuxkart-0.9-screenshot-1.jpg
+Local derivative: /art/supertuxkart-banner.webp
+SHA-256 (derivative): A2930A9DDC39961E3600611B06B12B4492A7151E6E8C0DE670D6656222F61F8B
+
+Wesnoth-1.9.0-1 screenshot1 — The Battle for Wesnoth project and Wikimedia Commons contributors
+License: https://creativecommons.org/licenses/by-sa/3.0/
+Source and rights record: https://commons.wikimedia.org/wiki/File:Wesnoth-1.9.0-1_screenshot1.jpg
+Original file: https://upload.wikimedia.org/wikipedia/commons/7/7f/Wesnoth-1.9.0-1_screenshot1.jpg
+Local derivative: /art/wesnoth-cover.webp
+SHA-256 (derivative): 5812C03190A1FEA7CE8F2707AD294031BD278B335375C22F0D942F0A72EFDCF6

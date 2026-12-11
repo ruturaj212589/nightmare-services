@@ -1,0 +1,1 @@
+export default function Loading(){return <div className="wrap inner" aria-busy="true"><p>Loading marketplace…</p><div className="cards">{[1,2,3,4].map(key=><div key={key} className="skeleton"/>)}</div></div>;}

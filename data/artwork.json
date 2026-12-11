@@ -1,0 +1,57 @@
+[
+  {
+    "slug": "grand-theft-auto-vi",
+    "title": "Grand Theft Auto VI",
+    "platform": "PlayStation 5 / Xbox Series X|S",
+    "source": "https://www.rockstargames.com/VI",
+    "permission": "Official listing reference. Catalog example."
+  },
+  {
+    "slug": "forza-horizon-6",
+    "title": "Forza Horizon 6",
+    "platform": "PC",
+    "steamId": 2483190,
+    "source": "https://store.steampowered.com/app/2483190",
+    "permission": "Official listing reference. Catalog example."
+  },
+  {
+    "slug": "resident-evil-requiem",
+    "title": "Resident Evil Requiem",
+    "platform": "PC",
+    "steamId": 3764200,
+    "source": "https://store.steampowered.com/app/3764200",
+    "permission": "Official listing reference. Catalog example."
+  },
+  {
+    "slug": "ea-sports-fc-27",
+    "title": "EA SPORTS FC 27",
+    "platform": "PC",
+    "steamId": 4080220,
+    "source": "https://store.steampowered.com/app/4080220",
+    "permission": "Official listing reference. Catalog example."
+  },
+  {
+    "slug": "007-first-light",
+    "title": "007 First Light",
+    "platform": "PC",
+    "steamId": 3768760,
+    "source": "https://store.steampowered.com/app/3768760",
+    "permission": "Official listing reference. Catalog example."
+  },
+  {
+    "slug": "pragmata",
+    "title": "PRAGMATA",
+    "platform": "PC",
+    "steamId": 3357650,
+    "source": "https://store.steampowered.com/app/3357650",
+    "permission": "Official listing reference. Catalog example."
+  },
+  {
+    "slug": "nioh-3",
+    "title": "Nioh 3",
+    "platform": "PC",
+    "steamId": 3681010,
+    "source": "https://store.steampowered.com/app/3681010",
+    "permission": "Official listing reference. Catalog example."
+  }
+]
