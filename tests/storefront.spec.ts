@@ -34,7 +34,7 @@ test("catalog, artwork, search, filters, and navigation",async ({page},info)=>{
   await expect(page.getByText("No matching products")).toBeVisible();
   await page.getByText("Sort and filter",{exact:true}).click();
   await page.getByRole("button",{name:"Clear filters"}).click();
-  await expect(page.getByText("7 items")).toBeVisible();
+  await expect(page.getByText("49 items")).toBeVisible();
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBeTruthy();
   expect(errors).toEqual([]);
 });

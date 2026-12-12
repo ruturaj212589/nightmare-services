@@ -1,0 +1,58 @@
+-- Browse-only price references from https://rentpass.store/ (data/rentpass-games.json).
+begin;
+alter table public.products add column if not exists reference_catalog text;
+insert into public.products (slug,title,position,category,platform,description,example,published,reference_catalog)
+select slug,title,position,'pc-games',case when slug='grand-theft-auto-vi' then 'Cloud gaming' else 'PC' end,
+       'This title is included as a catalog example.',true,true,'rentpass'
+from (values
+  ('grand-theft-auto-vi', 'GTA 6 Cloud Gaming', 7),
+  ('gta-v-story-mode', 'GTA V ( STORY MODE )', 8),
+  ('black-myth-wukong', 'Black Myth: Wukong', 9),
+  ('elden-ring-online', 'Elden Ring - ONLINE', 10),
+  ('cyberpunk-2077', 'Cyberpunk 2077', 11),
+  ('call-of-duty-black-ops-6', 'Call of Duty : Black Ops 6', 12),
+  ('god-of-war-ragnarok', 'God of War Ragnarök', 13),
+  ('god-of-war-2018', 'God of War (2018)', 14),
+  ('forza-horizon-6', 'Forza horizon 6 – Online Activation', 15),
+  ('forza-horizon-5-online', 'Forza Horizon 5 – Online', 16),
+  ('marvels-spider-man-2', 'Marvel’s Spider-Man 2', 17),
+  ('borderlands-4-online', 'Borderlands 4 – Online', 18),
+  ('bodycam-online', 'Bodycam – Online', 19),
+  ('clair-obscur-expedition-33', 'Clair Obscur: Expedition 33', 20),
+  ('kingdom-come-deliverance-ii', 'Kingdom Come: Deliverance II', 21),
+  ('death-stranding-2-on-the-beach-deluxe', 'Death Stranding 2: On the Beach (Deluxe)', 22),
+  ('death-stranding-2-the-beach', 'Death Stranding 2: The Beach', 23),
+  ('sekiro-shadows-die-twice', 'Sekiro: Shadows Die Twice', 24),
+  ('dark-souls-iii', 'Dark Souls III', 25),
+  ('ghost-of-tsushima-directors-cut', 'Ghost of Tsushima: Director''s Cut', 26),
+  ('the-last-of-us-part-ii', 'The Last of Us Part II', 27),
+  ('stellar-blade', 'Stellar Blade', 28),
+  ('resident-evil-requiem', 'Resident Evil Requiem', 29),
+  ('mortal-kombat-1-online', 'Mortal Kombat 1 – Online', 30),
+  ('street-fighter-6-online', 'Street Fighter 6 – Online', 31),
+  ('sons-of-the-forest-online', 'Sons of the Forest – Online', 32),
+  ('ark-survival-ascended-online', 'ARK: Survival Ascended – Online', 33),
+  ('left-4-dead-2-online', 'Left 4 Dead 2 – Online', 34),
+  ('call-of-duty-black-ops-online', 'Call of Duty: Black Ops – Online', 35),
+  ('cities-skylines-ii', 'Cities: Skylines II', 36),
+  ('007-first-light', '007 First Light', 37),
+  ('little-nightmares-3', 'Little Nightmares 3', 38),
+  ('nioh-3', 'Nioh 3', 39),
+  ('lego-batman-legacy-of-the-dark-knight', 'LEGO Batman: Legacy of the Dark Knight', 40),
+  ('marvels-spider-man-miles-morales', 'Marvel’s Spider-Man: Miles Morales', 41),
+  ('world-war-z-online', 'World War Z – Online', 42),
+  ('party-animals-online', 'Party Animals – Online', 43),
+  ('zort', 'Zort', 44),
+  ('pragmata', 'PRAGMATA', 45),
+  ('repo-online', 'REPO – Online', 46),
+  ('pragmata-digital-deluxe-edition', 'Pragmata - Digital Deluxe Edition', 47),
+  ('crime-simulator', 'Crime Simulator', 48),
+  ('khazan-the-first-berserker', 'Khazan: The First Berserker', 49),
+  ('for-the-king-2-online', 'For the King 2 – Online', 50),
+  ('tomb-raider-shadow-of-the-tomb-raider-definitive-edition', 'Tomb Raider: Shadow of the Tomb Raider Definitive Edition', 51),
+  ('crime-scene-cleaner', 'Crime Scene Cleaner', 52),
+  ('midnight-shift', 'Midnight Shift', 53),
+  ('devour-online', 'DEVOUR – Online', 54)
+) as games(slug,title,position)
+on conflict (slug) do nothing;
+commit;

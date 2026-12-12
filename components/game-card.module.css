@@ -1,0 +1,27 @@
+.tinted:global(.product-card) {
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  border-color: color-mix(in srgb, var(--game-color) 38%, var(--line));
+  background: linear-gradient(135deg, color-mix(in srgb, var(--game-color) 24%, var(--panel)), var(--panel) 85%);
+}
+.tinted :global(.text-art) {
+  background: var(--game-color);
+  height: 4px;
+}
+.tinted :global(.card-copy) {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+.tinted :global(.card-bottom) {
+  margin-top: auto;
+  padding-top: 14px;
+}
+.tinted :global(.card-meta) {
+  color: color-mix(in srgb, var(--game-color) 70%, white);
+}
+.price small { color: #c9cede; font-size: .76rem; }
+.price > div { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px; }
+.price del { color: var(--muted); font-size: .8rem; }
+.price strong { font-size: 1.15rem; }

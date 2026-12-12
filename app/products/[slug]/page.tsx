@@ -17,7 +17,7 @@ export default async function ProductPage({params}:{params:Promise<{slug:string}
   const {slug}=await params;
   const product=await find(slug);
   if (!product) notFound();
-  const [session,store,site,reviewResult]=await Promise.all([account(),storefront(),settings(),configured ? db().then(client=>client.from("reviews").select("id,rating,body,created_at").eq("product_id",product.id).eq("published",true).order("created_at",{ascending:false})) : Promise.resolve({data:[]})]);
+  const [session,store,site,reviewResult]=await Promise.all([account(),storefront(),settings(),configured && !product.example ? db().then(client=>client.from("reviews").select("id,rating,body,created_at").eq("product_id",product.id).eq("published",true).order("created_at",{ascending:false})) : Promise.resolve({data:[]})]);
   const related=store.products.filter(item=>item.category===product.category && item.id!==product.id).slice(0,4);
   const plan=availablePlans(product)[0];
   const image=cover(product);

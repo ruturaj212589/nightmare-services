@@ -7,6 +7,7 @@ import { availablePlans, categories, cover, money, safeLink, type Banner, type C
 import { Community, MobileFilters, useBag } from "./shell";
 import { Picture } from "./picture";
 import { HomeSpotlight } from "./home-spotlight";
+import gameStyles from "./game-card.module.css";
 import sky from "./night-sky.module.css";
 
 export function Buy({product,planId,buyNow=false}:{product:Product;planId?:string;buyNow?:boolean}) {
@@ -19,6 +20,17 @@ export function Buy({product,planId,buyNow=false}:{product:Product;planId?:strin
     bag.add({planId:plan.id,slug:product.slug,title:product.title,plan:plan.name,price:plan.price,stock:plan.stock,quantity:1,image:cover(product)},!buyNow);
     if (buyNow) router.push("/checkout");
   }}>{buyNow?"Buy now":"Add to bag"}</button>;
+}
+
+function ReferencePrice({product}:{product:Product}) {
+  const ref = product.reference;
+  if (!ref) return null;
+  return <div className={gameStyles.price}>
+    <small>Reference price</small>
+    <div>{ref.original && <del>{money(ref.original)}</del>}
+      <strong>{money(ref.price)}{ref.period && " / "+ref.period}</strong>
+    </div>
+  </div>;
 }
 
 export function ProductCard({product,signedIn,priority=false}:{product:Product;signedIn:boolean;priority?:boolean}) {
@@ -36,7 +48,9 @@ export function ProductCard({product,signedIn,priority=false}:{product:Product;s
     if (!response.ok) {setMessage("Could not save the title. Try again.");return;}
     setSaved((await response.json()).saved);
   }
-  return <article className="product-card">
+  const tint = product.reference?.color ?? (product.slug==="ea-sports-fc-27" ? "#64ec91" : undefined);
+  return <article className={"product-card "+(tint ? gameStyles.tinted : "")}
+    style={tint ? {"--game-color":tint} as React.CSSProperties : undefined}>
     <div className={img?"art":"text-art"}>
       <Link href={path} aria-label={"View "+product.title}>{img && <Picture image={img} priority={priority}/>}</Link>
       {!!saving && <span className="saving">−{saving}%</span>}
@@ -45,8 +59,10 @@ export function ProductCard({product,signedIn,priority=false}:{product:Product;s
     <div className="card-copy">
       <div className="card-meta"><span>{product.platform}</span>{product.badge && <span className="chip">{product.badge}</span>}</div>
       <h3><Link href={path}>{product.title}</Link></h3>
+      {product.reference?.period && <small>Cloud gaming</small>}
+      {product.slug==="forza-horizon-6" && product.reference && <small>Online activation</small>}
       <div className="card-bottom">
-        <div>{price && !product.cloud ? <>{original && original>price && <del>{money(original)}</del>}<strong>{money(price)}</strong></> : <span className="muted">{product.example?"Catalog example":product.cloud && product.authorized?"Check sessions":"Unavailable"}</span>}</div>
+        {product.reference ? <ReferencePrice product={product}/> : <div>{price && !product.cloud ? <>{original && original>price && <del>{money(original)}</del>}<strong>{money(price)}</strong></> : <span className="muted">{product.example?"Catalog example":product.cloud && product.authorized?"Check sessions":"Unavailable"}</span>}</div>}
         <Buy product={product}/>
         {(!price && (!product.cloud || !product.authorized || product.example)) && <Link className="button subtle" href={path}>Details</Link>}
       </div>
@@ -68,17 +84,19 @@ export function Catalog({products,banners,categoryList,site,q,category:initialCa
   const store=useRef<HTMLElement>(null);
   const platforms=[...new Set(products.map(product=>product.platform).filter(Boolean))].sort();
   const term=query.trim().toLowerCase();
-  const matches=products.filter(product=>[product.title,product.platform,product.category].some(value=>value.toLowerCase().includes(term)));
+  const matches=products.filter(product=>[product.title,product.reference?.title ?? "",product.platform,product.category].some(value=>value.toLowerCase().includes(term)));
+  const planPrice=(product:Product)=>availablePlans(product)[0]?.price ?? product.reference?.price ?? Infinity;
   const filtered=matches.filter(product=>{
     const plans=availablePlans(product);
     const purchasable=Boolean(plans.length || product.cloud && product.authorized && !product.example);
     return (!category || product.category===category) && (!platform || product.platform===platform) &&
       (!availability || (availability==="available" ? purchasable : !purchasable)) &&
-      (!maximum || !!plans.length && plans[0].price<=Number(maximum)*100);
+      (!maximum || planPrice(product)<=Number(maximum)*100);
   });
-  const planPrice=(product:Product)=>availablePlans(product)[0]?.price ?? Infinity;
   const discount=(product:Product)=>{
     const plan=availablePlans(product)[0];
+    const ref=product.reference;
+    if (ref?.original) return 1-ref.price/ref.original;
     return plan?.list_price ? 1-plan.price/plan.list_price : 0;
   };
   if (sort==="popular") filtered.sort((a,b)=>b.popularity-a.popularity);
@@ -148,6 +166,11 @@ export function ProductPurchase({product}:{product:Product}) {
   const [chosen,setChosen]=useState(plans[0]?.id || "");
   const plan=plans.find(item=>item.id===chosen);
   if (product.cloud && product.authorized && !product.example) return <Buy product={product}/>;
+  if (product.reference) return <div className="notice">
+    <p>{product.reference.title}</p>
+    <ReferencePrice product={product}/>
+    <p>Catalog example. This title is unavailable for purchase.</p>
+  </div>;
   if (!plans.length) return <div className="notice">{product.example?"Catalog example. This title is unavailable for purchase.":"No plans are currently available."}</div>;
   return <div className="purchase"><label>Choose a plan<select value={chosen} onChange={event=>setChosen(event.target.value)}>{plans.map(item=><option key={item.id} value={item.id}>{item.name} · {money(item.price)}</option>)}</select></label>
     {plan && <p className="muted">{plan.stock} available{plan.duration_minutes ? " · "+plan.duration_minutes+" minutes of access":""}</p>}

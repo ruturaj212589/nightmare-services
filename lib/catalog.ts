@@ -3,7 +3,43 @@ import { db, configured } from "./supabase";
 import { defaults, type Product, type Settings, type Banner, type Category } from "./types";
 import local from "@/data/artwork.json";
 
-type Seed = {slug:string; title:string; platform:string; steamId?: number};
+import reference from "@/data/rentpass-games.json";
+
+const references = new Map(reference.games.map(game => [game.slug, game]));
+const localSlugs = new Set(local.map(game => game.slug));
+
+function withReference(product: Product): Product {
+  const game = references.get(product.slug);
+  if (!game || !product.example) return product;
+  return {
+    ...product,
+    reference: {
+      title: game.title,
+      price: game.price * 100,
+      original: game.original ? game.original * 100 : undefined,
+      period: game.period,
+      color: game.color
+    }
+  };
+}
+
+function example(slug: string, title: string, platform: string): Product {
+  return {
+    id:slug, slug, title, category:"pc-games", platform,
+    description:"This title is included as a catalog example.", requirements:"", terms:"", delivery:"",
+    example:true, authorized:false, published:true, featured:false, cloud:false, badge:"", popularity:0,
+    steam_app_id:null, created_at:"2026-12-12", product_images:[], product_plans:[]
+  };
+}
+
+function catalogProducts(products: Product[]) {
+  // Once the import is installed, respect the admin's publish and archive choices.
+  if (products.some(product => "reference_catalog" in product)) return products.map(withReference);
+  const extras = reference.games
+    .filter(game => !localSlugs.has(game.slug) && !products.some(product => product.slug === game.slug))
+    .map(game => example(game.slug, game.title, "PC"));
+  return [...products, ...extras].map(withReference);
+}
 const columns = "*, product_images(*), product_plans(*)";
 
 type SiteState = "preview" | "ready" | "needs-migrations" | "unavailable";
@@ -26,14 +62,13 @@ export const siteConfiguration = cache(async ():Promise<{site:Settings;state:Sit
 export const settings = cache(async () => (await siteConfiguration()).site);
 
 export const storefront = cache(async () => {
-  if (!configured) return {products:(local as Seed[]).map((seed,index):Product=>{
-    return {
-      id:seed.slug,slug:seed.slug,title:seed.title,category:"pc-games",platform:seed.platform,
-      description:"This title is included as a catalog example.",requirements:"",terms:"",delivery:"",
-      example:true,authorized:false,published:true,featured:index<4,cloud:false,badge:"",popularity:0,
-      steam_app_id:seed.steamId ?? null,created_at:"2026-12-11",product_images:[],product_plans:[]
-    };
-  }),banners:[] as Banner[],categoryList:[] as Category[]};
+  if (!configured) {
+    const examples = local.map((seed,index) => ({
+      ...example(seed.slug, seed.title, seed.platform),
+      featured:index<4, steam_app_id:seed.steamId ?? null
+    }));
+    return {products:catalogProducts(examples), banners:[] as Banner[], categoryList:[] as Category[]};
+  }
   const client = await db();
   const [products,banners,categoryList] = await Promise.all([
     client.from("products").select(columns).eq("published",true).order("featured",{ascending:false}).order("position").limit(1000),
@@ -41,6 +76,6 @@ export const storefront = cache(async () => {
     client.from("categories").select("slug,name").order("position")
   ]);
   if (products.error || banners.error || categoryList.error) throw new Error("The catalog is unavailable.");
-  return {products:products.data as Product[],banners:banners.data as Banner[],categoryList:categoryList.data as Category[]};
+  return {products:catalogProducts(products.data as Product[]),banners:banners.data as Banner[],categoryList:categoryList.data as Category[]};
 });
 
