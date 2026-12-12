@@ -21,14 +21,15 @@ export function HomeSpotlight({games,discord}:{games:{slug:string;title:string}[
         <h3>Play free games on Steam</h3>
         <p>Explore Steam’s free-to-play catalog. Check each game for offline and multiplayer support.</p>
         <Link className="button subtle" href={steam}>Browse Steam</Link>
+        <DiscordLink invite={discord} className="button primary spotlight-discord"><MessageCircle size={18} aria-hidden="true"/> Join Nightmare Hub on Discord</DiscordLink>
       </article>
       <article className="spotlight-card panel">
         <Gamepad2 size={22} aria-hidden="true"/>
         <h3>Grand Theft Auto VI</h3>
         <p>Rockstar lists PlayStation 5 and Xbox Series X|S. Check the official site for platforms and editions.</p>
         <Link className="button subtle" href={rockstar}>View official GTA VI details</Link>
+        <DiscordLink invite={discord} className="button primary spotlight-discord"><MessageCircle size={18} aria-hidden="true"/> Join Nightmare Hub on Discord</DiscordLink>
       </article>
-      <DiscordLink invite={discord} className="button primary spotlight-discord"><MessageCircle size={18} aria-hidden="true"/> Join Nightmare Hub on Discord</DiscordLink>
     </div>
     <DiscoveryWheel games={picks}/>
   </section>;
@@ -65,6 +66,7 @@ function DiscoveryWheel({games}:{games:WheelGame[]}) {
   return <section className="panel discovery-wheel" aria-labelledby="discovery-title">
     <h2 id="discovery-title">Spin for a game pick</h2>
     <p className="muted">Get a recommendation from the catalog.</p>
+    <p className="muted">₹50 spins are currently unavailable.</p>
     <div className="wheel-frame" aria-hidden="true">
       <span className="wheel-pointer"/>
       <div className="wheel-disc" style={{"--wheel-rotation":rotation+"deg","--wheel-segments":segments} as CSSProperties}>

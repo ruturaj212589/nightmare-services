@@ -16,7 +16,9 @@ test("catalog, artwork, search, filters, and navigation",async ({page},info)=>{
   const spotlight=page.getByRole("region",{name:"Find your next game"});
   await expect(spotlight.getByRole("link",{name:"Browse Steam"})).toHaveAttribute("href",/steampowered/);
   await expect(spotlight.getByRole("link",{name:"View official GTA VI details"})).toHaveAttribute("href","https://www.rockstargames.com/VI");
-  await expect(spotlight.getByRole("link",{name:"Join Nightmare Hub on Discord"})).toHaveAttribute("href","https://discord.gg/Ax6YKSK6XH");
+  await expect(spotlight.getByRole("article")).toHaveCount(2);
+  for (const card of await spotlight.getByRole("article").all())
+    await expect(card.getByRole("link",{name:"Join Nightmare Hub on Discord"})).toHaveAttribute("href","https://discord.gg/Ax6YKSK6XH");
   const wheel=spotlight.getByRole("region",{name:"Spin for a game pick"});
   await wheel.getByRole("button",{name:"Spin the wheel"}).click();
   await expect(wheel.getByRole("link")).toHaveAttribute("href",/^\/products\//);
