@@ -108,7 +108,7 @@ export function Catalog({products,banners,categoryList,site,q,category:initialCa
         </div>
       </div>
     </section>
-    {home && <HomeSpotlight games={products.slice(0,7).map(({slug,title})=>({slug,title}))} discord={site.discord_url}/>}
+    {home && <HomeSpotlight discord={site.discord_url}/>}
     <section className="wrap catalog" id="catalog" ref={store}>
       <div className="section-heading"><h2>{categoryOptions.find(item=>item.slug===category)?.name || "Games, software & subscriptions"}</h2><span className="chip" aria-live="polite">{filtered.length} {filtered.length===1?"item":"items"}</span></div>
       <MobileFilters><div className="filters">
