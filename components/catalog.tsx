@@ -7,6 +7,7 @@ import { availablePlans, categories, cover, money, safeLink, type Banner, type C
 import { Community, MobileFilters, useBag } from "./shell";
 import { Picture } from "./picture";
 import { HomeSpotlight } from "./home-spotlight";
+import sky from "./night-sky.module.css";
 
 export function Buy({product,planId,buyNow=false}:{product:Product;planId?:string;buyNow?:boolean}) {
   const bag=useBag();
@@ -90,7 +91,10 @@ export function Catalog({products,banners,categoryList,site,q,category:initialCa
   const showResults=()=>store.current?.scrollIntoView({behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});
   const suggestions=term ? matches.slice(0,6) : [];
   return <>
-    <section className={home ? "hero home-hero" : "hero hero-compact"}>
+    {home && <div className={sky.sky} aria-hidden="true">
+      <span/><span/><span/>
+    </div>}
+    <section className={home ? "hero home-hero "+sky.hero : "hero hero-compact"}>
       <div className="hero-inner">
         <p className="eyebrow"><span/>{site.tagline}</p>
         <h1>{home?site.heading:"All products"}{home && <span>{site.heading_accent}</span>}</h1>
