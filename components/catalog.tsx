@@ -51,7 +51,7 @@ export function ProductCard({product,signedIn,priority=false}:{product:Product;s
   const tint = product.reference?.color ?? (product.slug==="ea-sports-fc-27" ? "#64ec91" : undefined);
   return <article className={"product-card "+(tint ? gameStyles.tinted : "")}
     style={tint ? {"--game-color":tint} as React.CSSProperties : undefined}>
-    <div className={img?"art":"text-art"}>
+    <div className={img?"art "+gameStyles.cover:"text-art"}>
       <Link href={path} aria-label={"View "+product.title}>{img && <Picture image={img} priority={priority}/>}</Link>
       {!!saving && <span className="saving">−{saving}%</span>}
       {!product.example && (signedIn ? <button className={"wish "+(saved?"saved":"")} onClick={toggle} aria-label={"Toggle "+product.title+" in wishlist"} aria-pressed={saved ?? undefined}><Heart size={17}/></button> : <Link className="wish" aria-label={"Sign in to save "+product.title} href={"/login?next="+encodeURIComponent(path)}><Heart size={17}/></Link>)}

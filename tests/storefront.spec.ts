@@ -9,7 +9,7 @@ test("catalog, artwork, search, filters, and navigation",async ({page},info)=>{
   page.on("console",message=>{if(message.type()==="error") errors.push(message.text());});
   await page.goto("/");
   await expect(page.getByRole("heading",{level:1})).toContainText("Discover games");
-  await expect(page.locator(".product-card img")).toHaveCount(0);
+  await expect(page.locator(".product-card img")).toHaveCount(2);
   await expect(page.getByRole("heading",{name:"Forza Horizon 6"})).toBeVisible();
   await expect(page.getByText("SuperTuxKart")).toHaveCount(0);
   await expect(page.getByRole("button",{name:"Special offers",exact:true})).toHaveCount(0);
@@ -19,22 +19,22 @@ test("catalog, artwork, search, filters, and navigation",async ({page},info)=>{
   await expect(spotlight.getByRole("article")).toHaveCount(2);
   for (const card of await spotlight.getByRole("article").all())
     await expect(card.getByRole("link",{name:"Join Nightmare Hub on Discord"})).toHaveAttribute("href","https://discord.gg/Ax6YKSK6XH");
-  const wheel=spotlight.getByRole("region",{name:"Spin for a game pick"});
-  await wheel.getByRole("button",{name:"Spin the wheel"}).click();
-  await expect(wheel.getByRole("link")).toHaveAttribute("href",/^\/products\//);
+  const wheel=spotlight.getByRole("complementary",{name:"Chance to win"});
+  await expect(wheel.getByText("₹50 per spin · Currently unavailable")).toBeVisible();
+  await expect(wheel.getByRole("button")).toHaveCount(0);
   await mkdir("qa",{recursive:true});
   await page.screenshot({path:"qa/nightmare-"+info.project.name+".jpg",fullPage:true,caret:"initial"});
   const input=page.getByRole("searchbox",{name:"Search catalog"});
   await input.fill("PRAGMATA");
   await expect(page.getByRole("list",{name:"Search suggestions"}).getByRole("link",{name:/PRAGMATA/})).toBeVisible();
   await page.getByRole("button",{name:"Explore",exact:true}).click();
-  await expect(page.getByRole("article").filter({hasText:"PRAGMATA"})).toBeVisible();
+  await expect(page.getByRole("article").filter({hasText:"PRAGMATA"}).first()).toBeVisible();
   await expect(page.getByRole("article").filter({hasText:"Nioh 3"})).toHaveCount(0);
   await page.getByRole("button",{name:"Software",exact:true}).click();
   await expect(page.getByText("No matching products")).toBeVisible();
   await page.getByText("Sort and filter",{exact:true}).click();
   await page.getByRole("button",{name:"Clear filters"}).click();
-  await expect(page.getByText("49 items")).toBeVisible();
+  await expect(page.getByText("50 items")).toBeVisible();
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBeTruthy();
   expect(errors).toEqual([]);
 });

@@ -4,22 +4,30 @@ import { defaults, type Product, type Settings, type Banner, type Category } fro
 import local from "@/data/artwork.json";
 
 import reference from "@/data/rentpass-games.json";
+import userArtwork from "@/data/user-game-artwork.json";
 
 const references = new Map(reference.games.map(game => [game.slug, game]));
 const localSlugs = new Set(local.map(game => game.slug));
+const userCovers = new Map(userArtwork.map(game => [game.slug, game]));
 
 function withReference(product: Product): Product {
   const game = references.get(product.slug);
-  if (!game || !product.example) return product;
+  if (!product.example) return product;
+  const supplied = userCovers.get(product.slug);
+  const cover = supplied && !product.product_images.some(image => image.kind === "cover") ? [{
+    url: supplied.cover, kind: "cover" as const, alt: supplied.title + " artwork",
+    source_url: "User-provided image", permission: "Provided by site owner", position: 0, approved: true
+  }] : [];
   return {
     ...product,
-    reference: {
+    product_images: [...product.product_images, ...cover],
+    ...(game ? {reference: {
       title: game.title,
       price: game.price * 100,
       original: game.original ? game.original * 100 : undefined,
       period: game.period,
       color: game.color
-    }
+    }} : {})
   };
 }
 
@@ -33,12 +41,14 @@ function example(slug: string, title: string, platform: string): Product {
 }
 
 function catalogProducts(products: Product[]) {
+  const arc = userArtwork.filter(game => !references.has(game.slug) && !products.some(product => product.slug === game.slug))
+    .map(game => example(game.slug, game.title, "PC"));
   // Once the import is installed, respect the admin's publish and archive choices.
-  if (products.some(product => "reference_catalog" in product)) return products.map(withReference);
+  if (products.some(product => "reference_catalog" in product)) return [...products, ...arc].map(withReference);
   const extras = reference.games
     .filter(game => !localSlugs.has(game.slug) && !products.some(product => product.slug === game.slug))
     .map(game => example(game.slug, game.title, "PC"));
-  return [...products, ...extras].map(withReference);
+  return [...products, ...extras, ...arc].map(withReference);
 }
 const columns = "*, product_images(*), product_plans(*)";
 
