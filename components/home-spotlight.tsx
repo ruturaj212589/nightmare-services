@@ -12,7 +12,7 @@ export function HomeSpotlight({discord}:{discord:string}) {
       <article className="spotlight-card panel">
         <Gamepad2 size={22} aria-hidden="true"/>
         <h3>Nearly all paid Steam games for ₹200?</h3>
-        <p>Hey! Want to play on your own Steam account? Check which games are included and how access works on Nightmare Hub.</p>
+        <p>Join Discord for details on getting nearly all paid Steam games on your own Steam account for just ₹200!</p>
         <Link className="button subtle" href={steam}>Browse Steam</Link>
         <DiscordLink invite={discord} className="button primary spotlight-discord"><MessageCircle size={18} aria-hidden="true"/> Join Nightmare Hub on Discord</DiscordLink>
       </article>

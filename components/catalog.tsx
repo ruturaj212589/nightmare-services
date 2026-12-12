@@ -90,7 +90,7 @@ export function Catalog({products,banners,categoryList,site,q,category:initialCa
   const showResults=()=>store.current?.scrollIntoView({behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});
   const suggestions=term ? matches.slice(0,6) : [];
   return <>
-    <section className={"hero "+(!home?"hero-compact":"")}>
+    <section className={home ? "hero home-hero" : "hero hero-compact"}>
       <div className="hero-inner">
         <p className="eyebrow"><span/>{site.tagline}</p>
         <h1>{home?site.heading:"All products"}{home && <span>{site.heading_accent}</span>}</h1>
