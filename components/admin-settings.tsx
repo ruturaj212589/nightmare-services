@@ -9,17 +9,21 @@ import { adminAction } from "@/app/admin/actions";
 const inputDate=(value:string|null)=>value?new Date(Date.parse(value)+19800000).toISOString().slice(0,16):undefined;
 const settingFields=[["name","Website name"],["tagline","Tagline"],["heading","Homepage heading"],["heading_accent","Heading accent"],["description","Homepage description"],["announcement","Announcement"],["accent","Accent color"],["secondary","Secondary accent"],["logo_url","Logo URL"],["favicon_url","Favicon URL"],["discord_url","Discord invite URL"],["support_email","Support email"],["contact","Contact information"]] as const;
 
-export async function Site({client}:{client:DB}){
-  const [site,banners,products]=await Promise.all([settings(),client.from("banners").select("*").order("position"),client.from("products").select("id,title").order("title")]);
-  if (banners.error || products.error) return <QueryError/>;
+export async function Site(){
+  const site=await settings();
   return <><form className="panel form" action={adminAction}><Hidden action="site"/><div className="form-grid">{settingFields.map(([key,label])=><label key={key}>{label}<input name={key} defaultValue={site[key]} required={key==="name"}/></label>)}</div>
     <label>FAQ (JSON with question and answer)<textarea name="faq" defaultValue={JSON.stringify(site.faq,null,2)} required/></label>
     <label>Footer links (JSON with label and href)<textarea name="footer_links" defaultValue={JSON.stringify(site.footer_links,null,2)} required/></label>
-    <label><input type="checkbox" name="maintenance" defaultChecked={site.maintenance}/> Maintenance mode</label><button className="button primary">Save website settings</button></form>
+    <label><input type="checkbox" name="maintenance" defaultChecked={site.maintenance}/> Maintenance mode</label><button className="button primary">Save website settings</button></form></>;
+}
+export async function Offers({client}:{client:DB}){
+  const [banners,products]=await Promise.all([client.from("banners").select("*").order("position"),client.from("products").select("id,title").order("title")]);
+  if (banners.error || products.error) return <QueryError/>;
+  return <><p className="muted">Create or edit homepage special offers here. To sell an offer, create a product in the Special Offers category and set its price under Products → Plans & inventory. Choose that product below to show its artwork.</p><Link className="button subtle" href="/admin?tab=products&new=1">Create offer product</Link>
     {[null,...banners.data].map(banner=><form className="panel form" key={banner?.id || "new"} action={adminAction}><Hidden action="banner" id={banner?.id}/>
-      <h3>{banner?"Edit banner":"New banner"}</h3><label>Title<input name="title" required defaultValue={banner?.title}/></label><label>Body<textarea name="body" defaultValue={banner?.body}/></label>
+      <h3>{banner?"Edit special offer":"Add special offer"}</h3><label>Title<input name="title" required defaultValue={banner?.title}/></label><label>Body<textarea name="body" defaultValue={banner?.body}/></label>
       <label>Destination<input name="href" defaultValue={banner?.href || "/products"} required/></label><label>Artwork product<ProductSelect optional products={products.data} initial={banner?.product_id}/></label>
-      <label>Position<input name="position" type="number" min={0} defaultValue={banner?.position ?? 0}/></label><label><input type="checkbox" name="published" defaultChecked={banner?.published}/> Published</label><button className="button subtle">Save banner</button>
+      <label>Position<input name="position" type="number" min={0} defaultValue={banner?.position ?? 0}/></label><label><input type="checkbox" name="published" defaultChecked={banner?.published}/> Published</label><button className="button subtle">Save special offer</button>
     </form>)}
   </>;
 }

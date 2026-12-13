@@ -3,9 +3,9 @@ import { requireAccount, staff, admins, service } from "@/lib/supabase";
 import { uuidPattern } from "@/lib/guard";
 import { ProductEditor, type AdminProduct } from "@/components/admin-products";
 import { Overview,Orders,Customers,Audit } from "@/components/admin-operations";
-import { Site,Coupons,Payments,Bookings,Support,Reviews } from "@/components/admin-settings";
+import { Site,Offers,Coupons,Payments,Bookings,Support,Reviews } from "@/components/admin-settings";
 
-const tabs=[["overview","Overview"],["products","Products"],["orders","Orders"],["customers","Customers"],["site","Website"],["coupons","Coupons"],["payments","Payments"],["bookings","Cloud bookings"],["support","Support"],["reviews","Reviews"],["audit","Audit log"]];
+const tabs=[["overview","Overview"],["products","Products"],["offers","Special offers"],["orders","Orders"],["customers","Customers"],["site","Website"],["coupons","Coupons"],["payments","Payments"],["bookings","Cloud bookings"],["support","Support"],["reviews","Reviews"],["audit","Audit log"]];
 type Search={tab?:string;id?:string;q?:string;status?:string;error?:string;saved?:string;order?:string;page?:string};
 export const metadata={title:"Management",robots:{index:false,follow:false}};
 export default async function AdminPage({searchParams}:{searchParams:Promise<Search>}){
@@ -24,7 +24,8 @@ export default async function AdminPage({searchParams}:{searchParams:Promise<Sea
       {tab==="products" && <Products client={client} id={params.id} search={search}/>}
       {tab==="orders" && <Orders client={client} search={search} status={params.status}/>}
       {tab==="customers" && <Customers client={client} search={search} selected={params.id} canManage={canManage}/>}
-      {tab==="site" && <Site client={client}/>}
+      {tab==="site" && <Site/>}
+      {tab==="offers" && <Offers client={client}/>}
       {tab==="coupons" && <Coupons client={client}/>}
       {tab==="payments" && <Payments client={client} canManage={canManage}/>}
       {tab==="bookings" && <Bookings client={client}/>}

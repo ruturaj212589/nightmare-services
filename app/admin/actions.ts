@@ -32,7 +32,7 @@ export async function adminAction(form:FormData) {
   const productId=val("product");
   const actionTab:Record<string,string>={
     product:"products",archive:"products",deleteDraft:"products",duplicate:"products",plan:"products",deletePlan:"products",media:"products",removeMedia:"products",csv:"products",access:"products",removeAccess:"products",
-    site:"site",banner:"site",coupon:"coupons",order:"orders",fulfill:"orders",contact:"orders",customer:"customers",suspend:"customers",slot:"bookings",disableSlot:"bookings",payment:"payments",review:"reviews"
+    site:"site",banner:"offers",coupon:"coupons",order:"orders",fulfill:"orders",contact:"orders",customer:"customers",suspend:"customers",slot:"bookings",disableSlot:"bookings",payment:"payments",review:"reviews"
   };
   const tab=Object.hasOwn(actionTab,action)?actionTab[action]:"products";
   const slugPath=(uuid:string)=>uuidPattern.test(uuid)?"&id="+uuid:"";
