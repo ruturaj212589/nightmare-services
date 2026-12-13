@@ -47,6 +47,37 @@ export async function Orders({client,search,status}:{client:DB;search:string;sta
         </div></details>;
     })}</>;
 }
+async function LauncherAccessSettings({client,customer}:{client:DB;customer:string}) {
+  const [license,restriction]=await Promise.all([
+    client.from("launcher_licenses").select("kind,expires_at,revoked_at").eq("customer_id",customer).maybeSingle(),
+    client.from("launcher_restrictions").select("kind,ends_at").eq("customer_id",customer).maybeSingle(),
+  ]);
+  if (license.error || restriction.error) return <QueryError/>;
+  const description=license.data
+    ? license.data.revoked_at?"Revoked":license.data.expires_at?formatDate(license.data.expires_at):"Permanent"
+    : "No license";
+  return <section className="panel stack">
+    <h3>Launcher access</h3>
+    <p>{description}{restriction.data && ` · ${statusName(restriction.data.kind)}${restriction.data.ends_at ? " until "+formatDate(restriction.data.ends_at) : ""}`}</p>
+    <form className="form" action={adminAction}>
+      <Hidden action="launcherAccess" id={customer}/>
+      <label>Action<select name="change">
+        <option value="grant">Grant or replace license</option><option value="revoke">Revoke license</option>
+        <option value="suspended">Suspend launcher access</option><option value="banned">Ban launcher access</option>
+        <option value="restore">Clear launcher restriction</option>
+      </select></label>
+      <label>License duration<select name="duration">
+        <option value="1d">1 day</option><option value="2d">2 days</option><option value="3d">3 days</option>
+        <option value="5d">5 days</option><option value="10d">10 days</option><option value="1m">1 month</option>
+        <option value="permanent">Permanent</option><option value="custom">Custom expiration</option>
+      </select></label>
+      <label>Custom expiration or restriction end <input name="until" placeholder="2026-12-31T18:00:00+05:30"/></label>
+      <label>Message visible to the customer <textarea name="public_reason" maxLength={500}/></label>
+      <button className="button subtle">Save launcher access</button>
+    </form>
+  </section>;
+}
+
 export async function Customers({client,search,selected,canManage}:{client:DB;search:string;selected?:string;canManage:boolean}){
   const [result,details]=await Promise.all([
     client.from("profiles").select("*").order("created_at",{ascending:false}).limit(250),
@@ -60,6 +91,7 @@ export async function Customers({client,search,selected,canManage}:{client:DB;se
         <td>{canManage ? <form className="form" action={adminAction}><Hidden action="customer" id={customer.id}/><select aria-label="Role" name="role" defaultValue={customer.role}>{["customer","support","admin","super_admin"].map(role=><option key={role} value={role}>{statusName(role)}</option>)}</select><label><input type="checkbox" name="suspended" defaultChecked={customer.suspended}/> Suspended</label><button className="button subtle">Save role and access</button></form> : customer.role==="customer" ? <form action={adminAction}><Hidden action="suspend" id={customer.id}/>{!customer.suspended && <input type="hidden" name="suspended" value="on"/>}<button className="button subtle">{customer.suspended?"Restore access":"Suspend account"}</button></form> : <span className="muted">Staff account</span>}</td>
       </tr>)}
     </tbody></table></div>
+    {selected && uuidPattern.test(selected) && <LauncherAccessSettings client={client} customer={selected}/>}
     {selected && <section className="panel stack"><h3>Customer order history</h3>{details.data.length?details.data.map(order=><Link href={"/orders/"+order.id} key={order.id}>{order.order_number} · {statusName(order.status)} · {money(order.total)}</Link>):<p>No orders.</p>}</section>}
   </>;
 }

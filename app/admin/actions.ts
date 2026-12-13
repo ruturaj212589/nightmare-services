@@ -31,7 +31,7 @@ export async function adminAction(form:FormData) {
   const productId=val("product");
   const actionTab:Record<string,string>={
     product:"products",archive:"products",deleteDraft:"products",duplicate:"products",plan:"products",deletePlan:"products",media:"products",removeMedia:"products",csv:"products",
-    site:"site",banner:"site",coupon:"coupons",order:"orders",contact:"orders",customer:"customers",suspend:"customers",slot:"bookings",disableSlot:"bookings",payment:"payments",review:"reviews"
+    site:"site",banner:"site",coupon:"coupons",order:"orders",contact:"orders",customer:"customers",suspend:"customers",launcherAccess:"customers",slot:"bookings",disableSlot:"bookings",payment:"payments",review:"reviews"
   };
   const tab=Object.hasOwn(actionTab,action)?actionTab[action]:"products";
   const slugPath=(uuid:string)=>uuidPattern.test(uuid)?"&id="+uuid:"";
@@ -152,6 +152,17 @@ export async function adminAction(form:FormData) {
         : await client.rpc("update_order",{order_key:id,next_status:status,instructions:long.parse(val("instructions")),reference});
       const {error}=result;
       if (error) throw error;
+    } else if (action==="launcherAccess") {
+      const customer=z.uuid().parse(id);
+      const change=z.enum(["grant","revoke","suspended","banned","restore"]).parse(val("change"));
+      const duration=val("duration") || null;
+      const end=val("until");
+      const until=end?z.iso.datetime({offset:true}).parse(end):null;
+      const {error}=await service().rpc("manage_launcher_access",{
+        actor:user.id,customer,action:change,license_kind:duration,until_time:until,reason:z.string().max(500).parse(val("public_reason"))
+      });
+      if (error) throw new Error(error.message);
+      target="/admin?tab=customers&id="+customer;
     } else if (action==="suspend") {
       const {error}=await client.rpc("set_customer_suspension",{customer:z.uuid().parse(id),suspend:flag("suspended")});
       if (error) throw error;

@@ -26,19 +26,21 @@ before(async()=>{
   await db.exec(`
     create role anon; create role authenticated; create role service_role bypassrls;
     create schema auth; create schema storage; create schema extensions;
-    create table auth.users(id uuid primary key);
+    create table auth.users(id uuid primary key,banned_until timestamptz);
+    create table auth.sessions(id uuid primary key,user_id uuid not null references auth.users,not_after timestamptz);
+    create function auth.jwt() returns jsonb language sql stable as $$select coalesce(nullif(current_setting('request.jwt.claims',true),''),'{}')::jsonb$$;
     create function auth.uid() returns uuid language sql stable as $$select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid$$;
     create table storage.buckets(id text primary key,name text,public boolean,file_size_limit bigint,allowed_mime_types text[]);
     create publication supabase_realtime;
     grant usage on schema auth,public,extensions to anon,authenticated,service_role;
   `);
-  await db.query("insert into auth.users values ($1)",[other]);
+  await db.query("insert into auth.users(id) values ($1)",[other]);
   const migration=new URL("../supabase/migrations/",import.meta.url);
   for (const file of (await readdir(migration)).filter(name=>name.endsWith(".sql")).sort()) {
     try {await db.exec(await readFile(new URL(file,migration),"utf8"));}
     catch(error){throw new Error(file+" failed: "+error.message,{cause:error});}
   }
-  await db.query("insert into auth.users values ($1),($2)",[owner,customer]);
+  await db.query("insert into auth.users(id) values ($1),($2)",[owner,customer]);
   assert.equal(await single("select role from profiles where id=$1",[other]),"customer");
   await db.query("update profiles set role='super_admin' where id=$1",[owner]);
   await db.exec("update payment_settings set enabled=true,manual_utr=true where id=1");
@@ -139,4 +141,66 @@ test("profile fields are owner-only and administrators can suspend customers",as
   await single("select set_customer_suspension($1,false)",[customer]);
   await actor(customer);
   assert.equal(await single("select can_shop()"),true);
+});
+
+test("launcher access is tied to the verified session, service time, and admin-granted license",async()=>{
+  await db.exec("reset role");
+  const session="00000000-0000-4000-8000-000000000099";
+  await db.query("insert into auth.sessions(id,user_id) values ($1,$2)",[session,customer]);
+  await db.query("select set_config('request.jwt.claims',$1,false)",[JSON.stringify({session_id:session})]);
+  const status=()=>single("select launcher_access()");
+  const manage=(acting,action,kind=null,until=null,reason=null)=>db.query("select manage_launcher_access($1,$2,$3,$4,$5,$6)",[acting,customer,action,kind,until,reason]);
+  const adminChange=async(...args)=>{
+    await actor("", "service_role");
+    return manage(owner,...args);
+  };
+
+  await actor("", "anon");
+  await assert.rejects(status(),/permission denied/);
+  await actor(customer);
+  assert.equal((await status()).code,"no_active_license");
+  await assert.rejects(manage(owner,"grant","permanent"),/permission denied/);
+  await actor("", "service_role");
+  await assert.rejects(manage(customer,"grant","permanent"),/Administrator access required/);
+  await actor(other);
+  assert.equal((await status()).code,"session_revoked");
+  await actor(owner);
+  for (const kind of ["1d","2d","3d","5d","10d","1m","permanent","custom"]) {
+    await adminChange("grant",kind,kind==="custom"?new Date(Date.now()+3600000).toISOString():null);
+    await actor(customer);
+    const decision=await status();
+    assert.equal(decision.allowed,true);
+    assert.equal(decision.license.type,kind);
+    assert.equal(decision.license.expiresAt===null,kind==="permanent");
+    await actor(owner);
+  }
+  await adminChange("suspended",null,null,"Temporary customer-facing reason");
+  await actor(customer);
+  const suspended=await status();
+  assert.equal(suspended.code,"suspended");
+  assert.equal(suspended.reason,"Temporary customer-facing reason");
+  await actor(owner);
+  await adminChange("banned",null,null,"Customer-facing ban reason");
+  await actor(customer);
+  assert.equal((await status()).code,"banned");
+  await actor(owner);
+  await adminChange("restore");
+  await adminChange("revoke",null,null,"Customer-facing revocation reason");
+  await actor(customer);
+  assert.equal((await status()).reason,"Customer-facing revocation reason");
+  await actor(owner);
+  await adminChange("grant","1d");
+  await db.exec("reset role");
+  await db.query("update launcher_licenses set activated_at=now()-interval '2 days',expires_at=now()-interval '1 day' where customer_id=$1",[customer]);
+  await actor(customer);
+  assert.equal((await status()).code,"license_expired");
+  await db.exec("reset role");
+  await db.exec("update website_settings set maintenance=true where id=1");
+  await actor(customer);
+  assert.equal((await status()).code,"maintenance");
+  await db.exec("reset role");
+  await db.exec("update website_settings set maintenance=false where id=1");
+  await db.query("delete from auth.sessions where id=$1",[session]);
+  await actor(customer);
+  assert.equal((await status()).code,"session_revoked");
 });
