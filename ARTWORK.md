@@ -1,6 +1,8 @@
 # Catalog sources
 
-The current catalog uses text-only browse examples. Commercial cover art can be uploaded in the admin editor once you have permission to use it on this storefront. The official listings below are references for the titles and platforms.
+The catalog includes 45 covers supplied in `Nightmare-Game-Covers.zip`. Each optimized WebP file has a matching entry in `data/zip-game-artwork.json` with its original ZIP filename, dimensions, and permission status. The user supplied these files, but commercial display rights have not been independently verified. Existing administrator-uploaded covers take precedence over these local files.
+
+The covers are displayed at their original proportions on product cards and without cropping in galleries, search suggestions, and the shopping bag. The official listings below are references for titles and platforms.
 
 | Title | Source |
 | --- | --- |

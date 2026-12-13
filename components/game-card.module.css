@@ -24,5 +24,4 @@
 .price > div { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px; }
 .price del { color: var(--muted); font-size: .8rem; }
 .price strong { font-size: 1.15rem; }
-.cover img { object-fit: cover; object-position: center; }
-.cover:has(img[src*="gta-v-user"]) img { object-fit: cover; transform: scale(1.25); background: #090909; }
+.cover img { object-fit: contain; object-position: center; }

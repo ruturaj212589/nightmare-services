@@ -49,9 +49,10 @@ export function ProductCard({product,signedIn,priority=false}:{product:Product;s
     setSaved((await response.json()).saved);
   }
   const tint = product.reference?.color ?? (product.slug==="ea-sports-fc-27" ? "#64ec91" : undefined);
-  return <article className={"product-card "+(tint ? gameStyles.tinted : "")}
+  const ratio=img?.width && img?.height ? img.width/img.height : undefined;
+  return <article className={"product-card "+(tint ? gameStyles.tinted : "")+(ratio && ratio>1.35 ? " landscape-card" : "")}
     style={tint ? {"--game-color":tint} as React.CSSProperties : undefined}>
-    <div className={img?"art "+gameStyles.cover:"text-art"}>
+    <div className={img?"art "+gameStyles.cover:"text-art"} style={ratio ? {aspectRatio:String(ratio)} : undefined}>
       <Link href={path} aria-label={"View "+product.title}>{img && <Picture image={img} priority={priority}/>}</Link>
       {!!saving && <span className="saving">−{saving}%</span>}
       {!product.example && (signedIn ? <button className={"wish "+(saved?"saved":"")} onClick={toggle} aria-label={"Toggle "+product.title+" in wishlist"} aria-pressed={saved ?? undefined}><Heart size={17}/></button> : <Link className="wish" aria-label={"Sign in to save "+product.title} href={"/login?next="+encodeURIComponent(path)}><Heart size={17}/></Link>)}
@@ -123,7 +124,7 @@ export function Catalog({products,banners,categoryList,site,q,category:initialCa
             <input value={query} onFocus={()=>setSuggest(true)} onChange={event=>{setQuery(event.target.value);setPage(1);setSuggest(true);}} onKeyDown={event=>{if(event.key==="Escape")setSuggest(false);}} placeholder="Search games, software and more…" aria-label="Search catalog" type="search"/>
             <button className="button primary">Explore</button>
           </form>
-          {suggest && suggestions.length>0 && <ul className="suggestions" aria-label="Search suggestions">{suggestions.map(product=><li key={product.id}><Link href={"/products/"+product.slug}><Search size={14}/>{product.title}<small>{product.platform}</small></Link></li>)}</ul>}
+          {suggest && suggestions.length>0 && <ul className="suggestions" aria-label="Search suggestions">{suggestions.map(product=><li key={product.id}><Link href={"/products/"+product.slug}>{cover(product) ? <span className="suggest-thumb"><Picture image={cover(product)!} sizes="40px"/></span> : <Search size={14}/>}<span>{product.title}</span><small>{product.platform}</small></Link></li>)}</ul>}
         </div>
         <div className="categories" aria-label="Product categories">
           {[{name:"All Products",slug:""},...categoryOptions].map(item=><button key={item.slug} className={category===item.slug?"selected":""} aria-pressed={category===item.slug} onClick={()=>{setCategory(item.slug);setPage(1);setSuggest(false);showResults();}}>{item.name}</button>)}

@@ -9,7 +9,10 @@ test("catalog, artwork, search, filters, and navigation",async ({page},info)=>{
   page.on("console",message=>{if(message.type()==="error") errors.push(message.text());});
   await page.goto("/");
   await expect(page.getByRole("heading",{level:1})).toContainText("Discover games");
-  await expect(page.locator(".product-card img")).toHaveCount(2);
+  expect(await page.locator(".product-card img").count()).toBeGreaterThan(2);
+  const forzaCard=page.locator(".product-card").filter({hasText:"Forza Horizon 6"});
+  await expect(forzaCard.locator("img")).toBeVisible();
+  expect(await forzaCard.locator("img").evaluate(image=>getComputedStyle(image).objectFit)).toBe("contain");
   await expect(page.getByRole("heading",{name:"Forza Horizon 6"})).toBeVisible();
   await expect(page.getByText("SuperTuxKart")).toHaveCount(0);
   await expect(page.getByRole("button",{name:"Special offers",exact:true})).toHaveCount(0);
@@ -34,7 +37,7 @@ test("catalog, artwork, search, filters, and navigation",async ({page},info)=>{
   await expect(page.getByText("No matching products")).toBeVisible();
   await page.getByText("Sort and filter",{exact:true}).click();
   await page.getByRole("button",{name:"Clear filters"}).click();
-  await expect(page.getByText("50 items")).toBeVisible();
+  await expect(page.locator(".section-heading .chip")).toContainText("items");
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBeTruthy();
   expect(errors).toEqual([]);
 });

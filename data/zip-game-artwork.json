@@ -1,0 +1,362 @@
+[
+  {
+    "slug": "007-first-light",
+    "cover": "/art/game-covers/007-first-light.webp",
+    "width": 460,
+    "height": 215,
+    "source": "Nightmare-Game-Covers.zip/007-first-light.jpg",
+    "permission": "User supplied; commercial usage rights not verified"
+  },
+  {
+    "slug": "ark-survival-ascended-online",
+    "cover": "/art/game-covers/ark-survival-ascended-online.webp",
+    "width": 300,
+    "height": 450,
+    "source": "Nightmare-Game-Covers.zip/ark-survival-ascended.jpg",
+    "permission": "User supplied; commercial usage rights not verified"
+  },
+  {
+    "slug": "black-myth-wukong",
+    "cover": "/art/game-covers/black-myth-wukong.webp",
+    "width": 300,
+    "height": 450,
+    "source": "Nightmare-Game-Covers.zip/black-myth-wukong.jpg",
+    "permission": "User supplied; commercial usage rights not verified"
+  },
+  {
+    "slug": "bodycam-online",
+    "cover": "/art/game-covers/bodycam-online.webp",
+    "width": 300,
+    "height": 450,
+    "source": "Nightmare-Game-Covers.zip/bodycam.jpg",
+    "permission": "User supplied; commercial usage rights not verified"
+  },
+  {
+    "slug": "borderlands-4-online",
+    "cover": "/art/game-covers/borderlands-4-online.webp",
+    "width": 300,
+    "height": 450,
+    "source": "Nightmare-Game-Covers.zip/borderlands-4.jpg",
+    "permission": "User supplied; commercial usage rights not verified"
+  },
+  {
+    "slug": "call-of-duty-black-ops-online",
+    "cover": "/art/game-covers/call-of-duty-black-ops-online.webp",
+    "width": 300,
+    "height": 450,
+    "source": "Nightmare-Game-Covers.zip/call-of-duty-black-ops.jpg",
+    "permission": "User supplied; commercial usage rights not verified"
+  },
+  {
+    "slug": "cities-skylines-ii",
+    "cover": "/art/game-covers/cities-skylines-ii.webp",
+    "width": 300,
+    "height": 450,
+    "source": "Nightmare-Game-Covers.zip/cities-skylines-2.jpg",
+    "permission": "User supplied; commercial usage rights not verified"
+  },
+  {
+    "slug": "clair-obscur-expedition-33",
+    "cover": "/art/game-covers/clair-obscur-expedition-33.webp",
+    "width": 300,
+    "height": 450,
+    "source": "Nightmare-Game-Covers.zip/clair-obscur-expedition-33.jpg",
+    "permission": "User supplied; commercial usage rights not verified"
+  },
+  {
+    "slug": "crime-scene-cleaner",
+    "cover": "/art/game-covers/crime-scene-cleaner.webp",
+    "width": 300,
+    "height": 450,
+    "source": "Nightmare-Game-Covers.zip/crime-scene-cleaner.jpg",
+    "permission": "User supplied; commercial usage rights not verified"
+  },
+  {
+    "slug": "crime-simulator",
+    "cover": "/art/game-covers/crime-simulator.webp",
+    "width": 300,
+    "height": 450,
+    "source": "Nightmare-Game-Covers.zip/crime-simulator.jpg",
+    "permission": "User supplied; commercial usage rights not verified"
+  },
+  {
+    "slug": "cyberpunk-2077",
+    "cover": "/art/game-covers/cyberpunk-2077.webp",
+    "width": 300,
+    "height": 450,
+    "source": "Nightmare-Game-Covers.zip/cyberpunk-2077.jpg",
+    "permission": "User supplied; commercial usage rights not verified"
+  },
+  {
+    "slug": "dark-souls-iii",
+    "cover": "/art/game-covers/dark-souls-iii.webp",
+    "width": 300,
+    "height": 450,
+    "source": "Nightmare-Game-Covers.zip/dark-souls-3.jpg",
+    "permission": "User supplied; commercial usage rights not verified"
+  },
+  {
+    "slug": "death-stranding-2-on-the-beach-deluxe",
+    "cover": "/art/game-covers/death-stranding-2-on-the-beach-deluxe.webp",
+    "width": 460,
+    "height": 215,
+    "source": "Nightmare-Game-Covers.zip/death-stranding-2-deluxe.jpg",
+    "permission": "User supplied; commercial usage rights not verified"
+  },
+  {
+    "slug": "death-stranding-2-the-beach",
+    "cover": "/art/game-covers/death-stranding-2-the-beach.webp",
+    "width": 460,
+    "height": 215,
+    "source": "Nightmare-Game-Covers.zip/death-stranding-2.jpg",
+    "permission": "User supplied; commercial usage rights not verified"
+  },
+  {
+    "slug": "ea-sports-fc-27",
+    "cover": "/art/game-covers/ea-sports-fc-27.webp",
+    "width": 460,
+    "height": 215,
+    "source": "Nightmare-Game-Covers.zip/ea-sports-fc-27.jpg",
+    "permission": "User supplied; commercial usage rights not verified"
+  },
+  {
+    "slug": "elden-ring-online",
+    "cover": "/art/game-covers/elden-ring-online.webp",
+    "width": 300,
+    "height": 450,
+    "source": "Nightmare-Game-Covers.zip/elden-ring.jpg",
+    "permission": "User supplied; commercial usage rights not verified"
+  },
+  {
+    "slug": "for-the-king-2-online",
+    "cover": "/art/game-covers/for-the-king-2-online.webp",
+    "width": 300,
+    "height": 450,
+    "source": "Nightmare-Game-Covers.zip/for-the-king-2.jpg",
+    "permission": "User supplied; commercial usage rights not verified"
+  },
+  {
+    "slug": "forza-horizon-5-online",
+    "cover": "/art/game-covers/forza-horizon-5-online.webp",
+    "width": 300,
+    "height": 450,
+    "source": "Nightmare-Game-Covers.zip/forza-horizon-5.jpg",
+    "permission": "User supplied; commercial usage rights not verified"
+  },
+  {
+    "slug": "forza-horizon-6",
+    "cover": "/art/game-covers/forza-horizon-6.webp",
+    "width": 460,
+    "height": 215,
+    "source": "Nightmare-Game-Covers.zip/forza-horizon-6.jpg",
+    "permission": "User supplied; commercial usage rights not verified"
+  },
+  {
+    "slug": "ghost-of-tsushima-directors-cut",
+    "cover": "/art/game-covers/ghost-of-tsushima-directors-cut.webp",
+    "width": 300,
+    "height": 450,
+    "source": "Nightmare-Game-Covers.zip/ghost-of-tsushima.jpg",
+    "permission": "User supplied; commercial usage rights not verified"
+  },
+  {
+    "slug": "god-of-war-2018",
+    "cover": "/art/game-covers/god-of-war-2018.webp",
+    "width": 300,
+    "height": 450,
+    "source": "Nightmare-Game-Covers.zip/god-of-war-2018.jpg",
+    "permission": "User supplied; commercial usage rights not verified"
+  },
+  {
+    "slug": "god-of-war-ragnarok",
+    "cover": "/art/game-covers/god-of-war-ragnarok.webp",
+    "width": 300,
+    "height": 450,
+    "source": "Nightmare-Game-Covers.zip/god-of-war-ragnarok.jpg",
+    "permission": "User supplied; commercial usage rights not verified"
+  },
+  {
+    "slug": "khazan-the-first-berserker",
+    "cover": "/art/game-covers/khazan-the-first-berserker.webp",
+    "width": 300,
+    "height": 450,
+    "source": "Nightmare-Game-Covers.zip/khazan-first-berserker.jpg",
+    "permission": "User supplied; commercial usage rights not verified"
+  },
+  {
+    "slug": "kingdom-come-deliverance-ii",
+    "cover": "/art/game-covers/kingdom-come-deliverance-ii.webp",
+    "width": 300,
+    "height": 450,
+    "source": "Nightmare-Game-Covers.zip/kingdom-come-deliverance-2.jpg",
+    "permission": "User supplied; commercial usage rights not verified"
+  },
+  {
+    "slug": "left-4-dead-2-online",
+    "cover": "/art/game-covers/left-4-dead-2-online.webp",
+    "width": 300,
+    "height": 450,
+    "source": "Nightmare-Game-Covers.zip/left-4-dead-2.jpg",
+    "permission": "User supplied; commercial usage rights not verified"
+  },
+  {
+    "slug": "lego-batman-legacy-of-the-dark-knight",
+    "cover": "/art/game-covers/lego-batman-legacy-of-the-dark-knight.webp",
+    "width": 460,
+    "height": 215,
+    "source": "Nightmare-Game-Covers.zip/lego-batman-legacy.jpg",
+    "permission": "User supplied; commercial usage rights not verified"
+  },
+  {
+    "slug": "little-nightmares-3",
+    "cover": "/art/game-covers/little-nightmares-3.webp",
+    "width": 300,
+    "height": 450,
+    "source": "Nightmare-Game-Covers.zip/little-nightmares-3.jpg",
+    "permission": "User supplied; commercial usage rights not verified"
+  },
+  {
+    "slug": "midnight-shift",
+    "cover": "/art/game-covers/midnight-shift.webp",
+    "width": 300,
+    "height": 450,
+    "source": "Nightmare-Game-Covers.zip/midnight-shift.jpg",
+    "permission": "User supplied; commercial usage rights not verified"
+  },
+  {
+    "slug": "mortal-kombat-1-online",
+    "cover": "/art/game-covers/mortal-kombat-1-online.webp",
+    "width": 300,
+    "height": 450,
+    "source": "Nightmare-Game-Covers.zip/mortal-kombat-1.jpg",
+    "permission": "User supplied; commercial usage rights not verified"
+  },
+  {
+    "slug": "nioh-3",
+    "cover": "/art/game-covers/nioh-3.webp",
+    "width": 460,
+    "height": 215,
+    "source": "Nightmare-Game-Covers.zip/nioh-3.jpg",
+    "permission": "User supplied; commercial usage rights not verified"
+  },
+  {
+    "slug": "party-animals-online",
+    "cover": "/art/game-covers/party-animals-online.webp",
+    "width": 300,
+    "height": 450,
+    "source": "Nightmare-Game-Covers.zip/party-animals.jpg",
+    "permission": "User supplied; commercial usage rights not verified"
+  },
+  {
+    "slug": "pragmata-digital-deluxe-edition",
+    "cover": "/art/game-covers/pragmata-digital-deluxe-edition.webp",
+    "width": 460,
+    "height": 215,
+    "source": "Nightmare-Game-Covers.zip/pragmata-deluxe.jpg",
+    "permission": "User supplied; commercial usage rights not verified"
+  },
+  {
+    "slug": "pragmata",
+    "cover": "/art/game-covers/pragmata.webp",
+    "width": 460,
+    "height": 215,
+    "source": "Nightmare-Game-Covers.zip/pragmata.jpg",
+    "permission": "User supplied; commercial usage rights not verified"
+  },
+  {
+    "slug": "repo-online",
+    "cover": "/art/game-covers/repo-online.webp",
+    "width": 300,
+    "height": 450,
+    "source": "Nightmare-Game-Covers.zip/repo.jpg",
+    "permission": "User supplied; commercial usage rights not verified"
+  },
+  {
+    "slug": "resident-evil-requiem",
+    "cover": "/art/game-covers/resident-evil-requiem.webp",
+    "width": 460,
+    "height": 215,
+    "source": "Nightmare-Game-Covers.zip/resident-evil-requiem.jpg",
+    "permission": "User supplied; commercial usage rights not verified"
+  },
+  {
+    "slug": "sekiro-shadows-die-twice",
+    "cover": "/art/game-covers/sekiro-shadows-die-twice.webp",
+    "width": 300,
+    "height": 450,
+    "source": "Nightmare-Game-Covers.zip/sekiro.jpg",
+    "permission": "User supplied; commercial usage rights not verified"
+  },
+  {
+    "slug": "tomb-raider-shadow-of-the-tomb-raider-definitive-edition",
+    "cover": "/art/game-covers/tomb-raider-shadow-of-the-tomb-raider-definitive-edition.webp",
+    "width": 300,
+    "height": 450,
+    "source": "Nightmare-Game-Covers.zip/shadow-of-the-tomb-raider.jpg",
+    "permission": "User supplied; commercial usage rights not verified"
+  },
+  {
+    "slug": "sons-of-the-forest-online",
+    "cover": "/art/game-covers/sons-of-the-forest-online.webp",
+    "width": 300,
+    "height": 450,
+    "source": "Nightmare-Game-Covers.zip/sons-of-the-forest.jpg",
+    "permission": "User supplied; commercial usage rights not verified"
+  },
+  {
+    "slug": "marvels-spider-man-2",
+    "cover": "/art/game-covers/marvels-spider-man-2.webp",
+    "width": 300,
+    "height": 450,
+    "source": "Nightmare-Game-Covers.zip/spider-man-2.jpg",
+    "permission": "User supplied; commercial usage rights not verified"
+  },
+  {
+    "slug": "marvels-spider-man-miles-morales",
+    "cover": "/art/game-covers/marvels-spider-man-miles-morales.webp",
+    "width": 300,
+    "height": 450,
+    "source": "Nightmare-Game-Covers.zip/spider-man-miles-morales.jpg",
+    "permission": "User supplied; commercial usage rights not verified"
+  },
+  {
+    "slug": "stellar-blade",
+    "cover": "/art/game-covers/stellar-blade.webp",
+    "width": 300,
+    "height": 450,
+    "source": "Nightmare-Game-Covers.zip/stellar-blade.jpg",
+    "permission": "User supplied; commercial usage rights not verified"
+  },
+  {
+    "slug": "street-fighter-6-online",
+    "cover": "/art/game-covers/street-fighter-6-online.webp",
+    "width": 300,
+    "height": 450,
+    "source": "Nightmare-Game-Covers.zip/street-fighter-6.jpg",
+    "permission": "User supplied; commercial usage rights not verified"
+  },
+  {
+    "slug": "the-last-of-us-part-ii",
+    "cover": "/art/game-covers/the-last-of-us-part-ii.webp",
+    "width": 300,
+    "height": 450,
+    "source": "Nightmare-Game-Covers.zip/the-last-of-us-part-2.jpg",
+    "permission": "User supplied; commercial usage rights not verified"
+  },
+  {
+    "slug": "world-war-z-online",
+    "cover": "/art/game-covers/world-war-z-online.webp",
+    "width": 300,
+    "height": 450,
+    "source": "Nightmare-Game-Covers.zip/world-war-z.jpg",
+    "permission": "User supplied; commercial usage rights not verified"
+  },
+  {
+    "slug": "zort",
+    "cover": "/art/game-covers/zort.webp",
+    "width": 300,
+    "height": 450,
+    "source": "Nightmare-Game-Covers.zip/zort.jpg",
+    "permission": "User supplied; commercial usage rights not verified"
+  }
+]

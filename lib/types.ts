@@ -1,6 +1,6 @@
 export type Category = { slug: string; name: string };
 export type Plan = { id: string; name: string; price: number; list_price: number | null; duration_minutes: number | null; stock: number; enabled: boolean };
-export type Artwork = { id?: string; url: string; kind: "cover" | "banner" | "gallery"; alt: string; source_url: string; permission: string; position: number; approved?: boolean };
+export type Artwork = { id?: string; url: string; kind: "cover" | "banner" | "gallery"; alt: string; source_url: string; permission: string; position: number; approved?: boolean; width?: number; height?: number };
 export type Product = {
   reference?: {title:string; price:number; original?:number; period?:string; color:string};
   id: string; slug: string; title: string; category: string; platform: string;
