@@ -183,8 +183,8 @@ export async function adminAction(form:FormData) {
       const duration=val("duration") || null;
       const end=val("until");
       const until=end?z.iso.datetime({offset:true}).parse(end):null;
-      const {error}=await client.rpc("manage_launcher_access",{
-        customer,action:change,license_kind:duration,until_time:until,reason:z.string().max(500).parse(val("public_reason"))
+      const {error}=await service().rpc("manage_launcher_access",{
+        actor:user.id,customer,action:change,license_kind:duration,until_time:until,reason:z.string().max(500).parse(val("public_reason"))
       });
       if (error) throw new Error(error.message);
       target="/admin?tab=customers&id="+customer;
