@@ -54,10 +54,17 @@ export async function Payments({client,canManage}:{client:DB;canManage:boolean})
 export async function Bookings({client}:{client:DB}){
   const [products,slots,bookings]=await Promise.all([client.from("products").select("id,title").eq("cloud",true).eq("authorized",true).order("title"),client.from("booking_slots").select("*").order("start_at",{ascending:false}).limit(100),client.from("bookings").select("*,orders(order_number,status)").order("created_at",{ascending:false}).limit(100)]);
   if (products.error || slots.error || bookings.error) return <QueryError/>;
-  return <><form className="panel form" action={adminAction}><Hidden action="slot"/><h3>New host availability</h3>
+  return <><details className="panel" open={!products.data.length}><summary>Add cloud game manually</summary><form className="form detail-panel" action={adminAction}><Hidden action="cloudProduct"/>
+    <p className="muted">Create a cloud game here first, then select it below to add a host slot. Use Products to edit the listing or add artwork later.</p>
+    <div className="form-grid"><label>Game name<input name="title" required maxLength={160} placeholder="Game title"/></label><label>Platform<input name="platform" defaultValue="PC" maxLength={300}/></label></div>
+    <label>Description<textarea name="description" maxLength={6000}/></label>
+    <label>Provider authorization record<textarea name="authorization_record" required minLength={10} maxLength={6000} placeholder="Record your rights to offer this hosted game"/></label>
+    <button className="button subtle">Add cloud game</button></form></details>
+    {!products.data.length && <p className="notice">No authorized cloud games are available yet. Add one above, or edit an existing product under <Link href="/admin?tab=products">Products</Link> and enable Cloud gaming and Provider authorized.</p>}
+    <form className="panel form" action={adminAction}><Hidden action="slot"/><h3>New host availability</h3>
     <div className="form-grid"><label>Authorized cloud game<ProductSelect products={products.data}/></label><label>Host or seat ID<input name="host" required placeholder="host-a / seat-1"/></label>
     <label>Starts at (IST)<input name="start_at" type="datetime-local" required/></label><label>Ends at (IST)<input name="end_at" type="datetime-local" required/></label><label>Session price (₹)<input type="number" name="price" min={1} step=".01" required/></label></div>
-    <label><input type="checkbox" name="enabled" defaultChecked/> Publish available slot</label><button className="button primary">Create availability</button></form>
+    <label><input type="checkbox" name="enabled" defaultChecked/> Publish available slot</label><button className="button primary" disabled={!products.data.length}>Create availability</button></form>
     {slots.data.map(slot=><article className="panel stack" key={slot.id}>
       <div className="actions"><div><h3>{products.data.find(product=>product.id===slot.product_id)?.title || slot.host}</h3><p>{formatDate(slot.start_at)} · {slot.host} · {money(slot.price)}</p></div>
       {slot.enabled ? <form action={adminAction}><Hidden action="disableSlot" id={slot.id}/><button className="button subtle">Unpublish slot</button></form> : <span className="chip">Unpublished</span>}</div>

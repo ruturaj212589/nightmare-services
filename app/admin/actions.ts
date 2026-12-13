@@ -31,8 +31,8 @@ export async function adminAction(form:FormData) {
   const id=val("id");
   const productId=val("product");
   const actionTab:Record<string,string>={
-    product:"products",archive:"products",deleteDraft:"products",duplicate:"products",plan:"products",deletePlan:"products",media:"products",removeMedia:"products",csv:"products",access:"products",removeAccess:"products",
-    site:"site",banner:"offers",coupon:"coupons",order:"orders",fulfill:"orders",contact:"orders",customer:"customers",suspend:"customers",slot:"bookings",disableSlot:"bookings",payment:"payments",review:"reviews"
+    product:"products",archive:"products",deleteDraft:"products",duplicate:"products",plan:"products",deletePlan:"products",media:"products",removeMedia:"products",csv:"products",access:"products",removeAccess:"products",cloudProduct:"bookings",
+    site:"site",banner:"offers",coupon:"coupons",order:"orders",fulfill:"orders",contact:"orders",customer:"customers",suspend:"customers",launcherAccess:"customers",slot:"bookings",disableSlot:"bookings",payment:"payments",review:"reviews"
   };
   const tab=Object.hasOwn(actionTab,action)?actionTab[action]:"products";
   const slugPath=(uuid:string)=>uuidPattern.test(uuid)?"&id="+uuid:"";
@@ -177,6 +177,17 @@ export async function adminAction(form:FormData) {
       const {error}=await service().rpc("fulfill_paid_order",{order_key:orderKey});
       if (error) throw new Error("Automatic delivery needs inventory review.");
       await emailDeliveredAccess(orderKey);
+    } else if (action==="launcherAccess") {
+      const customer=z.uuid().parse(id);
+      const change=z.enum(["grant","revoke","suspended","banned","restore"]).parse(val("change"));
+      const duration=val("duration") || null;
+      const end=val("until");
+      const until=end?z.iso.datetime({offset:true}).parse(end):null;
+      const {error}=await client.rpc("manage_launcher_access",{
+        customer,action:change,license_kind:duration,until_time:until,reason:z.string().max(500).parse(val("public_reason"))
+      });
+      if (error) throw new Error(error.message);
+      target="/admin?tab=customers&id="+customer;
     } else if (action==="suspend") {
       const {error}=await client.rpc("set_customer_suspension",{customer:z.uuid().parse(id),suspend:flag("suspended")});
       if (error) throw error;
@@ -184,11 +195,24 @@ export async function adminAction(form:FormData) {
       if (profile.role!=="super_admin") throw new Error("Super administrator access required.");
       const {error}=await client.rpc("manage_customer",{customer:id,new_role:z.enum(["customer","support","admin","super_admin"]).parse(val("role")),suspend:flag("suspended")});
       if (error) throw error;
+    } else if (action==="cloudProduct") {
+      const title=z.string().min(1).max(160).parse(val("title").trim());
+      const description=long.parse(val("description"));
+      const authorizationRecord=z.string().min(10).max(6000).parse(val("authorization_record").trim());
+      const gameSlug=slug.parse(title.toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,100).replace(/-$/,""));
+      const {data:existing,error:lookupError}=await client.from("products").select("id").eq("slug",gameSlug).maybeSingle();
+      if (lookupError) throw lookupError;
+      if (existing) throw new Error("This game already exists. Open it under Products and enable Cloud gaming and Provider authorized.");
+      const {error}=await client.from("products").insert({slug:gameSlug,title,description,category:"cloud-gaming",platform:short.parse(val("platform")),authorization_record:authorizationRecord,authorized:true,published:true,cloud:true});
+      if (error) throw error;
     } else if (action==="slot") {
       const start=new Date(val("start_at")+"+05:30").toISOString();
       const end=new Date(val("end_at")+"+05:30").toISOString();
       if (start<=new Date().toISOString() || end<=start) throw new Error("Set future availability with an end after the start.");
       const row={product_id:z.uuid().parse(productId),host:z.string().min(1).max(120).parse(val("host")),start_at:start,end_at:end,price:amount(val("price")),enabled:flag("enabled")};
+      const {data:cloudGame,error:gameError}=await client.from("products").select("id").eq("id",row.product_id).eq("cloud",true).eq("authorized",true).eq("example",false).maybeSingle();
+      if (gameError) throw gameError;
+      if (!cloudGame) throw new Error("Choose an authorized cloud game. Add one manually above if the list is empty.");
       const {error}=uuidPattern.test(id) ? await client.rpc("edit_cloud_slot",{slot_key:id,game:row.product_id,host_seat:row.host,starts_at:start,ends_at:end,amount:row.price,published:row.enabled}) : await client.from("booking_slots").insert(row);
       if (error) throw error;
     } else if (action==="disableSlot") {
