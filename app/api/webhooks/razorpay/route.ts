@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { paymentMode, validSignature } from "@/lib/commerce";
 import { service } from "@/lib/supabase";
+import { emailDeliveredAccess } from "@/lib/access-delivery";
 const payloadSchema=z.object({
   event:z.literal("qr_code.credited"),payload:z.object({
     payment:z.object({entity:z.object({id:z.string().regex(/^pay_/),amount:z.number().int().positive(),currency:z.literal("INR"),status:z.literal("captured")})}),
@@ -22,5 +23,8 @@ export async function POST(request:Request) {
   const payment=parsed.data.payload.payment.entity;
   const {error}=await service().rpc("confirm_payment",{order_key:qr.notes.order_id,qr:qr.id,transaction_id:payment.id,paise:payment.amount,currency:payment.currency,payment_mode:paymentMode});
   if (error) return NextResponse.json({error:"Payment requires reconciliation."},{status:409});
+  const fulfillment=await service().rpc("fulfill_paid_order",{order_key:qr.notes.order_id});
+  if (fulfillment.error) return NextResponse.json({error:"Payment verified; delivery is pending inventory review."},{status:503});
+  try {await emailDeliveredAccess(qr.notes.order_id);} catch {return NextResponse.json({error:"Payment verified; delivery email will be retried."},{status:503});}
   return NextResponse.json({accepted:true});
 }

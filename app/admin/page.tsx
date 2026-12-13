@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { requireAccount, staff, admins } from "@/lib/supabase";
+import { requireAccount, staff, admins, service } from "@/lib/supabase";
 import { uuidPattern } from "@/lib/guard";
 import { ProductEditor, type AdminProduct } from "@/components/admin-products";
 import { Overview,Orders,Customers,Audit } from "@/components/admin-operations";
@@ -35,10 +35,11 @@ export default async function AdminPage({searchParams}:{searchParams:Promise<Sea
   </div></div>;
 }
 async function Products({client,id,search}:{client:Awaited<ReturnType<typeof requireAccount>>["client"];id?:string;search:string}){
-  const [result,selected]=await Promise.all([
+  const [result,selected,access]=await Promise.all([
     client.from("products").select("*,product_plans(*)").order("position").limit(250),
-    id && uuidPattern.test(id)?client.from("products").select("*,product_images(*),product_plans(*)").eq("id",id).maybeSingle():Promise.resolve({data:null,error:null})
+    id && uuidPattern.test(id)?client.from("products").select("*,product_images(*),product_plans(*)").eq("id",id).maybeSingle():Promise.resolve({data:null,error:null}),
+    id && uuidPattern.test(id)?service().from("product_access_inventory").select("id,reserved_order_item,assigned_order_item").eq("product_id",id).order("created_at"):Promise.resolve({data:[],error:null})
   ]);
   if (result.error || selected.error) return <p className="notice error">The database could not load products.</p>;
-  return <ProductEditor products={(result.data as AdminProduct[]).filter(product=>product.title.toLowerCase().includes(search.toLowerCase()))} product={(selected.data || undefined) as AdminProduct | undefined} search={search}/>;
+  return <ProductEditor products={(result.data as AdminProduct[]).filter(product=>product.title.toLowerCase().includes(search.toLowerCase()))} product={(selected.data || undefined) as AdminProduct | undefined} access={access.data || []} search={search}/>;
 }

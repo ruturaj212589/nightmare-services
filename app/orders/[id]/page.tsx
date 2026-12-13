@@ -9,6 +9,7 @@ import { orderAction } from "../actions";
 import { Countdown } from "@/components/countdown";
 import { DiscordLink } from "@/components/discord-link";
 import { settings } from "@/lib/catalog";
+import { deliveredAccess } from "@/lib/access-delivery";
 
 export const metadata={title:"Order details",robots:{index:false,follow:false}};
 export default async function OrderPage({params,searchParams}:{params:Promise<{id:string}>;searchParams:Promise<{error?:string}>}) {
@@ -23,6 +24,7 @@ export default async function OrderPage({params,searchParams}:{params:Promise<{i
   ]);
   if (!order) notFound();
   const payment=Array.isArray(order.payments)?order.payments[0]:order.payments;
+  const access=payment?.status==="verified" && payment.provider_payment_id && ["payment_confirmed","processing","delivered","active"].includes(order.status)?await deliveredAccess(id):[];
   const delivery=Array.isArray(order.service_deliveries)?order.service_deliveries[0]:order.service_deliveries;
   const booking=Array.isArray(order.bookings)?order.bookings[0]:order.bookings;
   const slot=booking?.booking_slots;
@@ -37,6 +39,7 @@ export default async function OrderPage({params,searchParams}:{params:Promise<{i
       <strong>Total {money(order.total)}</strong>
       {slot?.start_at && slot?.end_at && <Countdown start={slot.start_at} end={slot.end_at}/>}
       {delivery && <div className="notice"><h3>Delivery instructions</h3><p className="preline">{delivery.instructions}</p>{delivery.expires_at && <p>Available until {new Date(delivery.expires_at).toLocaleString("en-IN",{timeZone:"Asia/Kolkata"})} IST</p>}</div>}
+      {access.length>0 && <div className="notice stack"><h3>Your access details</h3>{access.map((entry,index)=><div key={index}><strong>{entry.title}</strong><p>Username: {entry.username}</p><p>Password: {entry.password}</p></div>)}</div>}
       <div className="actions"><Link className="button subtle" href={"/dashboard?tab=support&order="+id}>Get order support</Link>{order.paid_at && <Link className="button subtle" href={"/orders/"+id+"/receipt"}>Download receipt</Link>}</div>
     </section><section className="panel stack"><h2>{canPay?"Payment":"Order timeline"}</h2>
       {canPay && payment?.qr_url && config?.enabled && <><Image src={payment.qr_url} alt="Merchant payment QR code" width={250} height={250} unoptimized/><p className="muted">{payment.mode==="test"?"Sandbox QR. Use provider test facilities.":"Scan the merchant QR in your UPI app."}</p>

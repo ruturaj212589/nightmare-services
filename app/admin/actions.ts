@@ -7,6 +7,7 @@ import { categories, safeLink } from "@/lib/types";
 import { readMedia, storeMedia, deleteMedia } from "@/lib/media";
 import { parseCsv } from "@/lib/csv";
 import { paymentRequest } from "@/lib/commerce";
+import { encryptAccess, emailDeliveredAccess } from "@/lib/access-delivery";
 
 const slug=z.string().max(100).regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/);
 const category=z.string().refine(value=>categories.some(item=>item.slug===value));
@@ -30,8 +31,8 @@ export async function adminAction(form:FormData) {
   const id=val("id");
   const productId=val("product");
   const actionTab:Record<string,string>={
-    product:"products",archive:"products",deleteDraft:"products",duplicate:"products",plan:"products",deletePlan:"products",media:"products",removeMedia:"products",csv:"products",
-    site:"site",banner:"site",coupon:"coupons",order:"orders",contact:"orders",customer:"customers",suspend:"customers",slot:"bookings",disableSlot:"bookings",payment:"payments",review:"reviews"
+    product:"products",archive:"products",deleteDraft:"products",duplicate:"products",plan:"products",deletePlan:"products",media:"products",removeMedia:"products",csv:"products",access:"products",removeAccess:"products",
+    site:"site",banner:"site",coupon:"coupons",order:"orders",fulfill:"orders",contact:"orders",customer:"customers",suspend:"customers",slot:"bookings",disableSlot:"bookings",payment:"payments",review:"reviews"
   };
   const tab=Object.hasOwn(actionTab,action)?actionTab[action]:"products";
   const slugPath=(uuid:string)=>uuidPattern.test(uuid)?"&id="+uuid:"";
@@ -41,9 +42,11 @@ export async function adminAction(form:FormData) {
     if (!await limit("admin",user.id,75,300)) throw new Error("Try again shortly.");
     if (action==="product") {
       const fields=detailSchema.parse(Object.fromEntries(Object.keys(detailSchema.shape).map(name=>[name,val(name)])));
-      const values={...fields,authorized:flag("authorized"),example:flag("example"),published:flag("published"),featured:flag("featured"),cloud:flag("cloud"),
+      const values={...fields,authorized:flag("authorized"),example:flag("example"),published:flag("published"),featured:flag("featured"),cloud:flag("cloud"),auto_delivery:flag("auto_delivery"),
         steam_app_id:val("steam_app_id")?int(val("steam_app_id"),1,2147483647):null,position:int(val("position"),0,100000),popularity:int(val("popularity"),0,100000)};
       if (values.published && values.authorized && !values.authorization_record) throw new Error("Record the provider authorization first.");
+      if (values.auto_delivery && (!values.authorized || !values.authorization_record || values.example || values.cloud)) throw new Error("Automatic delivery requires an authorized, sellable product.");
+      if (values.auto_delivery && !process.env.FULFILLMENT_ENCRYPTION_KEY) throw new Error("Configure FULFILLMENT_ENCRYPTION_KEY first.");
       const result=uuidPattern.test(id)? await client.from("products").update(values).eq("id",id).select("id").single():await client.from("products").insert(values).select("id").single();
       if (result.error) throw result.error;
       target="/admin?tab=products&id="+result.data.id;
@@ -72,6 +75,18 @@ export async function adminAction(form:FormData) {
       const values={product_id:productId,name:z.string().min(1).max(100).parse(val("name")),price:amount(val("price")),list_price:val("list_price")?amount(val("list_price")):null,duration_minutes:val("duration")?int(val("duration"),1,1_000_000):null,stock:int(val("stock"),0,1_000_000),enabled:flag("enabled")};
       const {error}=uuidPattern.test(id)?await client.from("product_plans").update(values).eq("product_id",productId).eq("id",id):await client.from("product_plans").insert(values);
       if (error) throw error;
+    } else if (action==="access") {
+      if (!uuidPattern.test(productId)) throw new Error("Save the product first.");
+      const username=z.string().min(1).max(200).parse(val("username"));
+      const password=z.string().min(1).max(500).parse(val("password"));
+      const {data:product,error:productError}=await client.from("products").select("authorized,authorization_record").eq("id",productId).single();
+      if (productError || !product?.authorized || !product.authorization_record) throw new Error("Provider authorization is required before storing access details.");
+      const {error}=await service().from("product_access_inventory").insert({product_id:productId,ciphertext:encryptAccess({username,password})});
+      if (error) throw error;
+    } else if (action==="removeAccess") {
+      const {data,error}=await service().from("product_access_inventory").delete().eq("id",id).eq("product_id",productId).is("reserved_order_item",null).is("assigned_order_item",null).is("assigned_at",null).select("id").maybeSingle();
+      if (error) throw error;
+      if (!data) throw new Error("Only unused access details can be removed.");
     } else if (action==="deletePlan") {
       const {error}=await client.from("product_plans").update({enabled:false}).eq("id",id).eq("product_id",productId);
       if (error) throw error;
@@ -152,6 +167,16 @@ export async function adminAction(form:FormData) {
         : await client.rpc("update_order",{order_key:id,next_status:status,instructions:long.parse(val("instructions")),reference});
       const {error}=result;
       if (error) throw error;
+      if (status==="payment_confirmed") {
+        const fulfillment=await service().rpc("fulfill_paid_order",{order_key:id});
+        if (fulfillment.error) throw new Error("Payment verified, but automatic delivery needs inventory review.");
+        await emailDeliveredAccess(id);
+      }
+    } else if (action==="fulfill") {
+      const orderKey=z.uuid().parse(id);
+      const {error}=await service().rpc("fulfill_paid_order",{order_key:orderKey});
+      if (error) throw new Error("Automatic delivery needs inventory review.");
+      await emailDeliveredAccess(orderKey);
     } else if (action==="suspend") {
       const {error}=await client.rpc("set_customer_suspension",{customer:z.uuid().parse(id),suspend:flag("suspended")});
       if (error) throw error;

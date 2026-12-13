@@ -89,6 +89,32 @@ test("transaction reference requires verified payment and webhook replay is idem
   await actor(customer);
   assert.equal(await single("select count(*)::int from order_events where order_id=$1 and status='payment_confirmed'",[order]),1);
 });
+test("automatic access is reserved once and delivered only after verified payment",async()=>{
+  const accessGame="00000000-0000-4000-8000-000000000041";
+  const accessPlan="00000000-0000-4000-8000-000000000042";
+  const requestKey="00000000-0000-4000-8000-000000000043";
+  await db.exec("reset role");
+  await db.query("insert into products(id,slug,title,category,published,authorized,authorization_record,auto_delivery) values($1,'access-test','Access test','pc-games',true,true,'provider fixture',true)",[accessGame]);
+  await db.query("insert into product_plans(id,product_id,name,price,stock) values($1,$2,'Single use',5000,2)",[accessPlan,accessGame]);
+  await db.query("insert into product_access_inventory(product_id,ciphertext) values($1,'encrypted-test')",[accessGame]);
+  await actor(customer);
+  await assert.rejects(db.query("select * from product_access_inventory"),/permission denied/);
+  const orderId=await single("select create_order($1,null,$2)",[JSON.stringify([{plan_id:accessPlan,quantity:1}]),requestKey]);
+  await actor("","service_role");
+  assert.equal(await single("select count(*)::int from product_access_inventory where reserved_order_item in (select id from order_items where order_id=$1)",[orderId]),1);
+  await actor(customer);
+  await assert.rejects(db.query("select fulfill_paid_order($1)",[orderId]),/permission denied/);
+  await assert.rejects(db.query("select create_order($1,null,gen_random_uuid())",[JSON.stringify([{plan_id:accessPlan,quantity:1}])]),/inventory unavailable/);
+  await single("select claim_payment($1,'test')",[orderId]);
+  await db.exec("reset role");
+  await db.query("update payments set qr_id='qr_access_fixture' where order_id=$1",[orderId]);
+  await actor("","service_role");
+  await single("select confirm_payment($1,'qr_access_fixture','pay_access_fixture',5000,'INR','test')",[orderId]);
+  await single("select fulfill_paid_order($1)",[orderId]);
+  await single("select fulfill_paid_order($1)",[orderId]);
+  assert.equal(await single("select status from orders where id=$1",[orderId]),"delivered");
+  assert.equal(await single("select count(*)::int from product_access_inventory where assigned_order_item in (select id from order_items where order_id=$1)",[orderId]),1);
+});
 test("host calendar rejects overlapping slots and duplicate reservations",async()=>{
   await actor(owner);
   await assert.rejects(db.query("insert into booking_slots(product_id,host,start_at,end_at,price,enabled) select $1,host,start_at,end_at,price,true from booking_slots where id=$2",[cloud,slot]),/exclusion constraint/);
@@ -115,7 +141,7 @@ test("tickets isolate customer records and allow authorized staff access",async(
   assert.equal(await single("select status from support_tickets where id=$1",[ticket]),"pending");
   const outbound=await single("select contact_order_customer($1,'Order update','We received your message')",[order]);
   const metrics=await single("select admin_metrics()");
-  assert.equal(metrics.total_revenue,17820);
+  assert.equal(metrics.total_revenue,22820);
   assert.equal(metrics.chart.length,7);
   await actor(customer);
   assert.equal(await single("select count(*)::int from support_messages where ticket_id=$1",[outbound]),1);

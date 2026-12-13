@@ -5,7 +5,7 @@ import { Picture } from "./picture";
 import { MediaForm } from "./media-form";
 import { SteamTools } from "./steam-tools";
 
-export type AdminProduct=Product & {authorization_record:string;position:number};
+export type AdminProduct=Product & {authorization_record:string;position:number;auto_delivery:boolean};
 export function CategorySelect({initial="",optional=false}:{initial?:string;optional?:boolean}) {
   return <select name="category" defaultValue={initial} required={!optional}>{optional && <option value="">All categories</option>}{categories.map(item=><option key={item.slug} value={item.slug}>{item.name}</option>)}</select>;
 }
@@ -26,7 +26,7 @@ function PlanForm({product,plan}:{product:string;plan?:Plan}) {
     <label><input type="checkbox" name="enabled" defaultChecked={plan?.enabled ?? true}/> Enabled</label><button className="button subtle">Save plan</button>
   </form>;
 }
-export function ProductEditor({product,products,search}:{product?:AdminProduct;products:AdminProduct[];search:string}) {
+export function ProductEditor({product,products,access,search}:{product?:AdminProduct;products:AdminProduct[];access:{id:string;reserved_order_item:string|null;assigned_order_item:string|null}[];search:string}) {
   const images=(product?.product_images || []).sort((a,b)=>a.position-b.position);
   return <div className="stack">
     <div className="actions"><Link className="button primary" href="/admin?tab=products&new=1">Create product</Link><form className="actions" action="/admin"><input type="hidden" name="tab" value="products"/><input name="q" aria-label="Search products" defaultValue={search} placeholder="Search listings"/><button className="button subtle">Search</button></form></div>
@@ -40,7 +40,7 @@ export function ProductEditor({product,products,search}:{product?:AdminProduct;p
         <label>Steam App ID<input name="steam_app_id" type="number" min={1} defaultValue={product?.steam_app_id ?? undefined}/></label>
         <label>Display position<input name="position" type="number" min={0} defaultValue={product?.position ?? 0}/></label><label>Popularity<input name="popularity" type="number" min={0} defaultValue={product?.popularity ?? 0}/></label></div>
         {(["description","requirements","delivery","terms","authorization_record"] as const).map(field=><label key={field}>{({description:"Description",requirements:"System requirements",delivery:"Delivery",terms:"Product terms",authorization_record:"Provider authorization record"})[field]}<textarea name={field} defaultValue={product?.[field]}/></label>)}
-        <div className="form-grid">{(["published","featured","example","authorized","cloud"] as const).map(field=><label key={field}><input type="checkbox" name={field} defaultChecked={product?.[field] ?? false}/>{({published:"Published",featured:"Featured",example:"Catalog example",authorized:"Provider authorized",cloud:"Cloud gaming"})[field]}</label>)}</div>
+        <div className="form-grid">{(["published","featured","example","authorized","cloud","auto_delivery"] as const).map(field=><label key={field}><input type="checkbox" name={field} defaultChecked={product?.[field] ?? false}/>{({published:"Published",featured:"Featured",example:"Catalog example",authorized:"Provider authorized",cloud:"Cloud gaming",auto_delivery:"Deliver stored access after verified payment"})[field]}</label>)}</div>
         <button className="button primary">Save product</button>
       </form>
       <div className="stack"><SteamTools/>
@@ -55,6 +55,11 @@ export function ProductEditor({product,products,search}:{product?:AdminProduct;p
           <form action={adminAction}><Hidden action="removeMedia" id={image.id} product={product.id}/><button className="button subtle">Remove image</button></form></article>)}{images.length===0 && <p className="notice">No approved artwork is attached.</p>}</div>
       </div>
       <h2>Plans & inventory</h2><div className="form-grid"><PlanForm product={product.id}/>{product.product_plans.map(plan=><PlanForm key={plan.id} product={product.id} plan={plan}/>)}</div>
+      <section className="panel stack"><h2>Automatic access delivery</h2><p className="muted">Add one unique, provider-authorized username and password for each purchase. Details are encrypted and assigned once after merchant payment verification. Existing passwords are never shown in this panel.</p>
+        <p>{access.filter(row=>!row.reserved_order_item && !row.assigned_order_item).length} available · {access.filter(row=>!!row.reserved_order_item && !row.assigned_order_item).length} reserved · {access.filter(row=>!!row.assigned_order_item).length} delivered</p>
+        <form className="form" action={adminAction}><Hidden action="access" product={product.id}/><div className="form-grid"><label>Username<input name="username" required autoComplete="off" maxLength={200}/></label><label>Password<input name="password" type="password" required autoComplete="new-password" maxLength={500}/></label></div><button className="button subtle">Add one access pair</button></form>
+        {access.filter(row=>!row.reserved_order_item && !row.assigned_order_item).map(row=><form key={row.id} action={adminAction}><Hidden action="removeAccess" id={row.id} product={product.id}/><button className="button subtle">Remove unused pair</button></form>)}
+      </section>
     </>}
   </div>;
 }

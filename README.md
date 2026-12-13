@@ -29,6 +29,12 @@ Use Storage URLs under the application's own catalog bucket for remotely hosted 
 
 ## Payment sandbox
 
+### Automatic access delivery
+
+The product editor already creates games and the Website tab creates special offers. For a product that you are authorized to distribute, add a separate access pair for each unit in the product editor, then enable **Deliver stored access after verified payment**. Each pair is encrypted and reserved for one order during checkout. The signed Razorpay webhook assigns it only after merchant payment verification; the buyer then sees it on their order page. Set plan stock to match the number of available pairs.
+
+Apply `supabase/migrations/202612130001_auto_delivery.sql` to existing hosted databases. Set `FULFILLMENT_ENCRYPTION_KEY` to 64 random hexadecimal characters and keep the same value on every deployment. To email access details, configure `RESEND_API_KEY` and a verified `FULFILLMENT_FROM_EMAIL` sender. The webhook returns a retryable error if configured email delivery fails. Without those email settings, buyers can view delivered access on the order page, but no email is sent. Test a one-unit purchase using Razorpay test mode before enabling live payments. Never store the encryption key in Git or change it after storing access pairs.
+
 Enable Razorpay QR Code access on an authorized merchant test account. Configure the test key ID, test key secret and webhook signing secret. Register `/api/webhooks/razorpay` for `qr_code.credited` on a reachable HTTPS deployment. Enable checkout from the super administrator’s Payments screen. Use the merchant sandbox and a separately approved test listing. Provider QR availability varies by merchant account. The public catalog examples remain unavailable.
 
 Checkout recomputes prices and discounts in the database and reserves inventory in the same transaction. The gateway verifies the signed event, order, QR, currency, and amount before marking an order paid. UTRs only enter the verification queue. Merchant refunds are recorded after an existing provider refund is confirmed. Verify QR image host and callback behavior against your account during merchant onboarding. Keep `PAYMENT_MODE=test` and `ALLOW_LIVE_PAYMENTS=false` while testing.
